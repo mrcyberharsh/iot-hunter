@@ -53,7 +53,47 @@ DB_PATH = Path(os.getenv("IOT_HUNTER_DB", DATA_DIR / "iot.db"))
 CONFIG = yaml.safe_load(CONFIG_PATH.read_text()) if CONFIG_PATH.exists() else {}
 SCAN_CFG = CONFIG.get("scan", {})
 ALLOWED_PORTS = {21, 22, 23, 53, 80, 139, 443, 445, 1883, 8883, 8080, 8443}
+API_KEY_HASH_ITERATIONS = 600_000
+API_KEY_SALT_BYTES = 16
 logger = logging.getLogger(__name__)
+
+
+def _hash_api_key(raw_key: str) -> str:
+    salt = secrets.token_bytes(API_KEY_SALT_BYTES)
+    digest = hashlib.pbkdf2_hmac(
+        "sha256",
+        raw_key.encode("utf-8"),
+        salt,
+        API_KEY_HASH_ITERATIONS,
+        dklen=32,
+    )
+    return f"pbkdf2_sha256${API_KEY_HASH_ITERATIONS}${salt.hex()}${digest.hex()}"
+
+
+def _verify_api_key(raw_key: str, stored_hash: str) -> bool:
+    try:
+        algorithm, iteration_text, salt_hex, digest_hex = stored_hash.split("$")
+        iterations = int(iteration_text)
+        salt = bytes.fromhex(salt_hex)
+        expected_digest = bytes.fromhex(digest_hex)
+    except (AttributeError, TypeError, ValueError):
+        return False
+    if (
+        algorithm != "pbkdf2_sha256"
+        or iterations != API_KEY_HASH_ITERATIONS
+        or len(salt) != API_KEY_SALT_BYTES
+        or len(expected_digest) != 32
+    ):
+        return False
+    actual_digest = hashlib.pbkdf2_hmac(
+        "sha256",
+        raw_key.encode("utf-8"),
+        salt,
+        iterations,
+        dklen=32,
+    )
+    return hmac.compare_digest(actual_digest, expected_digest)
+
 
 @contextlib.asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -190,6 +230,15 @@ def init_db():
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_api_keys_user_active "
             "ON api_keys(user_id,revoked_at)"
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_api_keys_prefix_active "
+            "ON api_keys(key_prefix,revoked_at)"
+        )
+        conn.execute(
+            "UPDATE api_keys SET revoked_at=COALESCE(revoked_at,?) "
+            "WHERE token_hash NOT LIKE 'pbkdf2_sha256$%'",
+            (datetime.now(UTC).isoformat(),),
         )
         conn.execute(
             "INSERT OR IGNORE INTO team_users(id,username,role,created_at) "
@@ -1051,19 +1100,28 @@ def issue_api_token(
         x_admin_secret.encode("utf-8"), configured_secret.encode("utf-8")
     )
     key_record = None
-    if not is_admin and x_api_key:
-        # API keys use 256-bit random tokens, not human passwords.
-        key_digest = hashlib.sha256(
-            x_api_key.encode("utf-8")  # codeql[py/weak-sensitive-data-hashing]
-        ).hexdigest()
+    if (
+        not is_admin
+        and x_api_key
+        and x_api_key.startswith("ioth_")
+        and len(x_api_key) == 48
+    ):
         with db() as conn:
-            key_record = conn.execute(
-                "SELECT k.id,k.user_id,u.username,u.role "
+            key_candidates = conn.execute(
+                "SELECT k.id,k.user_id,k.token_hash,u.username,u.role "
                 "FROM api_keys k JOIN team_users u ON u.id=k.user_id "
-                "WHERE k.token_hash=? AND k.revoked_at IS NULL "
+                "WHERE k.key_prefix=? AND k.revoked_at IS NULL "
                 "AND u.disabled_at IS NULL",
-                (key_digest,),
-            ).fetchone()
+                (x_api_key[:12],),
+            ).fetchall()
+        key_record = next(
+            (
+                row
+                for row in key_candidates
+                if _verify_api_key(x_api_key, row["token_hash"])
+            ),
+            None,
+        )
     if not is_admin and not key_record:
         with auth_lock:
             auth_failures.setdefault(client_key, []).append(now)
@@ -1138,7 +1196,7 @@ def _create_api_key(
             user_id,
             name.strip(),
             raw_key[:12],
-            hashlib.sha256(raw_key.encode("utf-8")).hexdigest(),
+            _hash_api_key(raw_key),
             created_at,
         ),
     )

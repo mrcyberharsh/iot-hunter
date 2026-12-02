@@ -187,6 +187,10 @@ are pinned to the validated IP for delivery, do not follow redirects, and use an
 to limit replay. The signing secret is shown only when first configured; save it
 securely.
 
+Role-bound API keys are stored as salted PBKDF2-HMAC-SHA256 verifiers (600,000
+iterations). API keys created by earlier pre-release builds that stored plain
+SHA-256 digests are revoked during database initialization and must be reissued.
+
 ### Local Web Dashboard
 
 ```bash

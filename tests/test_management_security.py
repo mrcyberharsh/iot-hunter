@@ -80,13 +80,54 @@ def test_invalid_admin_secret_is_not_hashed_as_an_api_key(client, monkeypatch):
     def reject_password_hashing(*_args, **_kwargs):
         raise AssertionError("An admin secret must not enter the API-key hash path.")
 
-    monkeypatch.setattr(webapp.hashlib, "sha256", reject_password_hashing)
+    monkeypatch.setattr(webapp.hashlib, "pbkdf2_hmac", reject_password_hashing)
     response = client.post(
         "/api/auth/token",
         headers={"X-Admin-Secret": "incorrect-admin-secret"},
     )
 
     assert response.status_code == 401
+
+
+def test_api_key_hashes_use_salted_pbkdf2():
+    raw_key = "ioth_" + "a" * 43
+    first_hash = webapp._hash_api_key(raw_key)
+    second_hash = webapp._hash_api_key(raw_key)
+
+    assert first_hash.startswith("pbkdf2_sha256$600000$")
+    assert first_hash != second_hash
+    assert raw_key not in first_hash
+    assert webapp._verify_api_key(raw_key, first_hash)
+    assert not webapp._verify_api_key("ioth_" + "b" * 43, first_hash)
+
+
+def test_legacy_sha256_api_keys_are_revoked_on_database_upgrade(client, auth_headers):
+    raw_key = "ioth_" + "c" * 43
+    with webapp.db() as conn:
+        conn.execute(
+            "INSERT INTO team_users(id,username,role,created_at) "
+            "VALUES('legacy-key-user','legacy-key-user','viewer',?)",
+            (webapp.datetime.now(webapp.UTC).isoformat(),),
+        )
+        conn.execute(
+            "INSERT INTO api_keys"
+            "(id,user_id,name,key_prefix,token_hash,created_at) "
+            "VALUES('legacy-key','legacy-key-user','old key',?,?,?)",
+            (
+                raw_key[:12],
+                hashlib.sha256(raw_key.encode("utf-8")).hexdigest(),
+                webapp.datetime.now(webapp.UTC).isoformat(),
+            ),
+        )
+
+    webapp.init_db()
+    with webapp.db() as conn:
+        row = conn.execute(
+            "SELECT revoked_at FROM api_keys WHERE id='legacy-key'"
+        ).fetchone()
+
+    assert row["revoked_at"]
+    assert client.post("/api/auth/token", headers={"X-API-Key": raw_key}).status_code == 401
 
 
 def test_team_user_validation_and_bootstrap_protection(client, auth_headers):

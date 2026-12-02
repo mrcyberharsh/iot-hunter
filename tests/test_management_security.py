@@ -76,6 +76,19 @@ def test_disabled_team_member_cannot_exchange_key_for_session(client, auth_heade
     assert login.status_code == 401
 
 
+def test_invalid_admin_secret_is_not_hashed_as_an_api_key(client, monkeypatch):
+    def reject_password_hashing(*_args, **_kwargs):
+        raise AssertionError("An admin secret must not enter the API-key hash path.")
+
+    monkeypatch.setattr(webapp.hashlib, "sha256", reject_password_hashing)
+    response = client.post(
+        "/api/auth/token",
+        headers={"X-Admin-Secret": "incorrect-admin-secret"},
+    )
+
+    assert response.status_code == 401
+
+
 def test_team_user_validation_and_bootstrap_protection(client, auth_headers):
     invalid = client.post(
         "/api/team/users",

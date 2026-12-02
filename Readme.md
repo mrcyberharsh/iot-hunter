@@ -200,7 +200,7 @@ IOT_HUNTER_ADMIN_SECRET="$(openssl rand -hex 24)" PYTHONPATH=backend \
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/` | Dark-mode single-page web dashboard |
-| `POST` | `/api/auth/token` | Issue Bearer token via `X-Admin-Secret` header |
+| `POST` | `/api/auth/token` | Issue Bearer token via the bootstrap `X-Admin-Secret` or a role-bound `X-API-Key` |
 | `POST` | `/api/scan` | Trigger an explicitly authorized subnet scan |
 | `GET` | `/api/scan/{id}/status` | Poll active scan progress and state |
 | `GET` | `/api/devices` | Retrieve discovered device inventory |

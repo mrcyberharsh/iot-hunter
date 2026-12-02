@@ -1047,13 +1047,12 @@ def issue_api_token(
             retry_after = max(1, int(AUTH_WINDOW_SEC - (now - failures[0])))
             raise HTTPException(429, "Too many authentication failures.", headers={"Retry-After": str(retry_after)})
 
-    supplied_key = x_api_key or x_admin_secret
     is_admin = bool(x_admin_secret) and secrets.compare_digest(
         x_admin_secret.encode("utf-8"), configured_secret.encode("utf-8")
     )
     key_record = None
-    if not is_admin and supplied_key:
-        key_digest = hashlib.sha256(supplied_key.encode("utf-8")).hexdigest()
+    if not is_admin and x_api_key:
+        key_digest = hashlib.sha256(x_api_key.encode("utf-8")).hexdigest()
         with db() as conn:
             key_record = conn.execute(
                 "SELECT k.id,k.user_id,u.username,u.role "

@@ -2,6 +2,7 @@
 PyYAML>=6.0,<7.0
 psutil>=5.9,<8.0
 requests>=2.31,<3.0
+cryptography>=42,<47
 reportlab>=4.0,<5.0
 scapy>=2.5,<3.0
 manuf>=1.1,<2.0

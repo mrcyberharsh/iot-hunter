@@ -8,25 +8,31 @@ from __future__ import annotations
 import concurrent.futures
 import contextlib
 import hashlib
+import hmac
+import http.client
 import ipaddress
 import json
 import logging
 import os
 import re
 import secrets
+import socket
 import sqlite3
+import ssl
 import threading
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
+from urllib.parse import urlsplit
 from xml.sax.saxutils import escape
 
 import yaml
 from apscheduler.jobstores.base import JobLookupError
 from apscheduler.schedulers.background import BackgroundScheduler
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from cryptography.fernet import Fernet, InvalidToken
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -71,6 +77,8 @@ AUTH_MAX_FAILURES = 5
 AUTH_WINDOW_SEC = 300
 MIN_ADMIN_SECRET_LENGTH = 32
 MAX_TRACKED_JOBS = 200
+MAX_AUDIT_EVENTS = 10_000
+MAX_ALERT_EVENTS = 10_000
 schedule_jobs: dict[str, dict[str, Any]] = {}
 
 
@@ -109,7 +117,32 @@ def init_db():
           kind TEXT, message TEXT, payload TEXT
         );
         CREATE TABLE IF NOT EXISTS api_tokens (
-          token_hash TEXT PRIMARY KEY, created_at TEXT, expires_at REAL
+          token_hash TEXT PRIMARY KEY, created_at TEXT, expires_at REAL,
+          role TEXT NOT NULL DEFAULT 'admin', user_id TEXT, api_key_id TEXT
+        );
+        CREATE TABLE IF NOT EXISTS team_users (
+          id TEXT PRIMARY KEY, username TEXT NOT NULL COLLATE NOCASE UNIQUE,
+          role TEXT NOT NULL CHECK(role IN ('admin','operator','viewer')),
+          created_at TEXT NOT NULL, disabled_at TEXT
+        );
+        CREATE TABLE IF NOT EXISTS api_keys (
+          id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES team_users(id),
+          name TEXT NOT NULL, key_prefix TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
+          created_at TEXT NOT NULL, last_used_at TEXT, revoked_at TEXT
+        );
+        CREATE TABLE IF NOT EXISTS audit_events (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, occurred_at TEXT NOT NULL,
+          actor TEXT NOT NULL, role TEXT, action TEXT NOT NULL, resource TEXT NOT NULL,
+          client_ip TEXT, status_code INTEGER NOT NULL,
+          details_json TEXT NOT NULL DEFAULT '{}'
+        );
+        CREATE TABLE IF NOT EXISTS app_settings (
+          key TEXT PRIMARY KEY, value TEXT NOT NULL,
+          updated_at TEXT NOT NULL, updated_by TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS alert_config (
+          id INTEGER PRIMARY KEY CHECK(id=1), encrypted_config TEXT NOT NULL,
+          updated_at TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS api_rate_limits (
           token_hash TEXT PRIMARY KEY, window_start REAL NOT NULL, request_count INTEGER NOT NULL
@@ -127,6 +160,9 @@ def init_db():
 
         migrations = (
             ("api_tokens", "expires_at", "REAL"),
+            ("api_tokens", "role", "TEXT NOT NULL DEFAULT 'admin'"),
+            ("api_tokens", "user_id", "TEXT"),
+            ("api_tokens", "api_key_id", "TEXT"),
             ("scans", "errors", "TEXT NOT NULL DEFAULT '[]'"),
             ("schedules", "timeout", "REAL NOT NULL DEFAULT 3"),
             ("schedules", "last_run_at", "TEXT"),
@@ -147,6 +183,18 @@ def init_db():
         )
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_api_tokens_expires_at ON api_tokens(expires_at)"
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_api_tokens_api_key_id ON api_tokens(api_key_id)"
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_api_keys_user_active "
+            "ON api_keys(user_id,revoked_at)"
+        )
+        conn.execute(
+            "INSERT OR IGNORE INTO team_users(id,username,role,created_at) "
+            "VALUES('local-admin','local-admin','admin',?)",
+            (datetime.now(UTC).isoformat(),),
         )
 
 
@@ -223,33 +271,51 @@ def shutdown():
 
 class ScanRequest(BaseModel):
     subnet: str = Field(min_length=1, max_length=512)
-    ports: list[int] = Field(default_factory=lambda: SCAN_CFG.get("default_ports", [22, 80, 443, 8080]))
-    timeout: float = Field(default=3, ge=0.5, le=5)
+    ports: list[int] | None = Field(default=None, max_length=30)
+    timeout: float | None = Field(default=None, ge=0.5, le=5)
     authorized: bool = False
 
 
 class AlertConfig(BaseModel):
-    telegram_enabled: bool = False
-    telegram_bot_token: str = ""
-    telegram_chat_id: str = ""
-    email_enabled: bool = False
+    telegram_enabled: bool | None = None
+    telegram_bot_token: str | None = Field(default=None, max_length=256)
+    telegram_chat_id: str | None = Field(default=None, max_length=128)
+    email_enabled: bool | None = None
     smtp_host: str = ""
     smtp_port: int = Field(default=587, ge=1, le=65535)
     smtp_user: str = ""
-    smtp_password: str = ""
-    webhook_enabled: bool = False
-    webhook_url: str = ""
+    smtp_password: str = Field(default="", max_length=256)
+    webhook_enabled: bool | None = None
+    webhook_url: str | None = Field(default=None, max_length=2048)
+
+
+class TeamUserRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=64, pattern=r"^[A-Za-z0-9._-]+$")
+    role: Literal["operator", "viewer"]
+
+
+class TeamUserUpdate(BaseModel):
+    role: Literal["operator", "viewer"]
+    disabled: bool = False
+
+
+class ApiKeyRequest(BaseModel):
+    user_id: str = Field(min_length=1, max_length=64)
+    name: str = Field(min_length=1, max_length=80)
+
+
+class ApplicationSettingsUpdate(BaseModel):
+    default_scan_timeout: float = Field(ge=0.5, le=5)
+    default_scan_ports: list[int] = Field(min_length=1, max_length=30)
+    auto_refresh_seconds: int = Field(ge=0, le=300)
+    history_page_size: int = Field(ge=10, le=100)
 
 
 class ScheduleRequest(BaseModel):
     cron_expr: str = Field(min_length=9, max_length=100)
     subnet: str = Field(min_length=1, max_length=512)
-    ports: list[int] = Field(default_factory=lambda: SCAN_CFG.get("default_ports", [22, 80, 443]))
-    timeout: float = Field(
-        default_factory=lambda: float(SCAN_CFG.get("default_timeout", 3)),
-        ge=0.5,
-        le=5,
-    )
+    ports: list[int] | None = Field(default=None, max_length=30)
+    timeout: float | None = Field(default=None, ge=0.5, le=5)
 
 
 def validate_subnets(value: str) -> list[str]:
@@ -282,17 +348,218 @@ def _insert_alert(conn: sqlite3.Connection, kind: str, message: str, payload: di
     conn.execute(
         "INSERT INTO alerts(created_at,kind,message,payload) VALUES(?,?,?,?)",
         (
-            datetime.now(timezone.utc).isoformat(),
+            datetime.now(UTC).isoformat(),
             kind,
             message,
             json.dumps(payload or {}),
         ),
+    )
+    conn.execute(
+        "DELETE FROM alerts WHERE id <= "
+        "(SELECT id FROM alerts ORDER BY id DESC LIMIT 1 OFFSET ?)",
+        (MAX_ALERT_EVENTS - 1,),
     )
 
 
 def record_alert(kind: str, message: str, payload: dict | None = None):
     with db() as conn:
         _insert_alert(conn, kind, message, payload)
+
+
+def _alert_cipher() -> Fernet:
+    key = os.getenv("IOT_HUNTER_ENCRYPTION_KEY", "")
+    if not key:
+        raise HTTPException(
+            503,
+            "Persistent alert secrets are unavailable; configure "
+            "IOT_HUNTER_ENCRYPTION_KEY.",
+        )
+    try:
+        return Fernet(key.encode("ascii"))
+    except (ValueError, UnicodeEncodeError) as exc:
+        raise HTTPException(
+            503, "IOT_HUNTER_ENCRYPTION_KEY is not a valid Fernet key."
+        ) from exc
+
+
+def _read_alert_config(cipher: Fernet | None = None) -> dict[str, Any]:
+    with db() as conn:
+        row = conn.execute(
+            "SELECT encrypted_config FROM alert_config WHERE id=1"
+        ).fetchone()
+    if not row:
+        return {
+            "telegram_enabled": False,
+            "telegram_bot_token": "",
+            "telegram_chat_id": "",
+            "webhook_enabled": False,
+            "webhook_url": "",
+            "webhook_secret": "",
+        }
+    cipher = cipher or _alert_cipher()
+    try:
+        config = json.loads(cipher.decrypt(row["encrypted_config"].encode()).decode())
+    except (InvalidToken, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        logger.exception("Stored alert configuration could not be decrypted")
+        raise HTTPException(
+            500, "Stored alert configuration could not be read."
+        ) from exc
+    return config
+
+
+def _save_alert_config(config: dict[str, Any], cipher: Fernet) -> None:
+    encrypted = cipher.encrypt(
+        json.dumps(config, separators=(",", ":")).encode()
+    ).decode()
+    with db() as conn:
+        conn.execute(
+            "INSERT INTO alert_config(id,encrypted_config,updated_at) "
+            "VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET "
+            "encrypted_config=excluded.encrypted_config,"
+            "updated_at=excluded.updated_at",
+            (encrypted, datetime.now(UTC).isoformat()),
+        )
+
+
+def _validate_webhook_url(value: str) -> str:
+    try:
+        parsed = urlsplit(value.strip())
+        port = parsed.port
+    except ValueError as exc:
+        raise HTTPException(400, "Invalid webhook URL.") from exc
+    if (
+        parsed.scheme != "https"
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.fragment
+        or port not in (None, 443)
+        or any(ord(char) < 32 for char in value)
+    ):
+        raise HTTPException(
+            400,
+            "Webhook URL must be an HTTPS URL on the standard port without "
+            "embedded credentials or a fragment.",
+        )
+    return value.strip()
+
+
+class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    def __init__(self, hostname: str, address: str):
+        super().__init__(hostname, 443, timeout=3, context=ssl.create_default_context())
+        self._resolved_address = address
+
+    def connect(self):
+        raw_socket = socket.create_connection(
+            (self._resolved_address, self.port), self.timeout
+        )
+        self.sock = self._context.wrap_socket(
+            raw_socket, server_hostname=self.host
+        )
+
+
+def _send_webhook(url: str, signing_secret: str, message: str) -> None:
+    parsed = urlsplit(_validate_webhook_url(url))
+    addresses = {
+        item[4][0]
+        for item in socket.getaddrinfo(
+            parsed.hostname, 443, type=socket.SOCK_STREAM
+        )
+    }
+    if not addresses or any(
+        not ipaddress.ip_address(address).is_global for address in addresses
+    ):
+        raise ValueError("Webhook host did not resolve exclusively to public IPs.")
+    address = min(addresses)
+    body = json.dumps(
+        {
+            "source": "iot-hunter",
+            "event_id": uuid.uuid4().hex,
+            "message": message[:500],
+        },
+        separators=(",", ":"),
+    ).encode()
+    timestamp = str(int(time.time()))
+    signature = hmac.new(
+        signing_secret.encode(), timestamp.encode() + b"." + body, hashlib.sha256
+    ).hexdigest()
+    path = parsed.path or "/"
+    if parsed.query:
+        path += "?" + parsed.query
+    connection = _PinnedHTTPSConnection(parsed.hostname, address)
+    try:
+        connection.request(
+            "POST",
+            path,
+            body=body,
+            headers={
+                "Host": parsed.hostname,
+                "Content-Type": "application/json",
+                "Content-Length": str(len(body)),
+                "X-IoT-Hunter-Timestamp": timestamp,
+                "X-IoT-Hunter-Signature": f"sha256={signature}",
+                "Connection": "close",
+            },
+        )
+        response = connection.getresponse()
+        if response.status < 200 or response.status >= 300:
+            raise ValueError(f"Webhook returned HTTP {response.status}.")
+        response.read(64 * 1024 + 1)
+    finally:
+        connection.close()
+
+
+def _send_alert_notifications(
+    message: str, channel_filter: str | None = None
+) -> list[str]:
+    try:
+        cipher = _alert_cipher()
+        config = _read_alert_config(cipher)
+    except HTTPException as exc:
+        if exc.status_code == 503:
+            return []
+        raise
+    failures: list[str] = []
+    if config.get("telegram_enabled") and channel_filter in (None, "telegram"):
+        token = config.get("telegram_bot_token", "")
+        chat_id = config.get("telegram_chat_id", "")
+        try:
+            import requests
+
+            with requests.Session() as session:
+                session.trust_env = False
+                with session.post(
+                    f"https://api.telegram.org/bot{token}/sendMessage",
+                    json={"chat_id": chat_id, "text": message[:500]},
+                    timeout=(2, 3),
+                    allow_redirects=False,
+                    stream=True,
+                ) as response:
+                    if response.status_code < 200 or response.status_code >= 300:
+                        raise ValueError(
+                            f"Telegram returned HTTP {response.status_code}."
+                        )
+                    if len(response.raw.read(64 * 1024 + 1)) > 64 * 1024:
+                        raise ValueError("Telegram response exceeded the size limit.")
+        except (requests.RequestException, OSError, ValueError):
+            logger.warning("Telegram alert delivery failed.")
+            failures.append("telegram")
+    if config.get("webhook_enabled") and channel_filter in (None, "webhook"):
+        try:
+            _send_webhook(
+                config["webhook_url"], config["webhook_secret"], message
+            )
+        except (OSError, http.client.HTTPException, ValueError, HTTPException):
+            logger.warning("Webhook alert delivery failed.")
+            failures.append("webhook")
+    return failures
+
+
+def _deliver_scan_alert_safely(message: str) -> None:
+    try:
+        _send_alert_notifications(message)
+    except (HTTPException, sqlite3.Error, InvalidToken, OSError, ValueError, KeyError):
+        logger.warning("Scan alert delivery could not be completed.")
 
 
 def _update_schedule_run(
@@ -370,6 +637,9 @@ def scan_worker(
                     _insert_alert(conn, kind, message, payload)
                 if schedule_id:
                     _update_schedule_run(conn, schedule_id, job_id, "failed", error)
+            _deliver_scan_alert_safely(
+                f"IoT Hunter scan {job_id[:8]} failed."
+            )
             with jobs_lock:
                 jobs[job_id].update(
                     status="failed",
@@ -422,6 +692,11 @@ def scan_worker(
                 _update_schedule_run(conn, schedule_id, job_id, final_status, error)
             for kind, message, payload in alert_events:
                 _insert_alert(conn, kind, message, payload)
+        if alert_events:
+            _deliver_scan_alert_safely(
+                f"IoT Hunter scan {job_id[:8]} {final_status}: "
+                f"{len(enriched)} device(s), {len(alert_events)} alert event(s)."
+            )
         with jobs_lock:
             jobs[job_id].update(
                 status=final_status,
@@ -509,9 +784,22 @@ def validate_bearer_token(authorization: str | None) -> str:
     digest = hashlib.sha256(token.encode()).hexdigest()
     now = time.time()
     with db() as conn:
-        valid = conn.execute("SELECT expires_at FROM api_tokens WHERE token_hash=?", (digest,)).fetchone()
-        if not valid or not valid["expires_at"] or float(valid["expires_at"]) <= now:
-            if valid:
+        valid = conn.execute(
+            "SELECT t.expires_at,k.revoked_at,u.disabled_at "
+            "FROM api_tokens t "
+            "LEFT JOIN api_keys k ON k.id=t.api_key_id "
+            "LEFT JOIN team_users u ON u.id=t.user_id "
+            "WHERE t.token_hash=?",
+            (digest,),
+        ).fetchone()
+        if (
+            not valid
+            or not valid["expires_at"]
+            or float(valid["expires_at"]) <= now
+            or (valid["revoked_at"] is not None)
+            or (valid["disabled_at"] is not None)
+        ):
+            if valid and valid["expires_at"] and float(valid["expires_at"]) <= now:
                 conn.execute("DELETE FROM api_tokens WHERE token_hash=?", (digest,))
                 conn.execute("DELETE FROM api_rate_limits WHERE token_hash=?", (digest,))
             raise HTTPException(401, "Invalid or expired token")
@@ -526,6 +814,43 @@ def validate_bearer_token(authorization: str | None) -> str:
     return digest
 
 
+def token_identity(token_hash: str) -> dict[str, Any]:
+    with db() as conn:
+        row = conn.execute(
+            "SELECT t.role,t.user_id,t.api_key_id,u.username "
+            "FROM api_tokens t LEFT JOIN team_users u ON u.id=t.user_id "
+            "WHERE t.token_hash=?",
+            (token_hash,),
+        ).fetchone()
+    if not row:
+        raise HTTPException(401, "Invalid or expired token")
+    return {
+        "role": row["role"],
+        "user_id": row["user_id"],
+        "api_key_id": row["api_key_id"],
+        "username": row["username"] or "local-admin",
+    }
+
+
+def get_application_settings() -> dict[str, Any]:
+    settings: dict[str, Any] = {
+        "default_scan_timeout": float(SCAN_CFG.get("default_timeout", 3)),
+        "default_scan_ports": list(
+            SCAN_CFG.get("default_ports", [22, 80, 443, 8080])
+        ),
+        "auto_refresh_seconds": 10,
+        "history_page_size": 25,
+    }
+    with db() as conn:
+        rows = conn.execute("SELECT key,value FROM app_settings").fetchall()
+    try:
+        settings.update({row["key"]: json.loads(row["value"]) for row in rows})
+    except json.JSONDecodeError as exc:
+        logger.exception("Stored application settings are invalid")
+        raise HTTPException(500, "Stored application settings could not be read.") from exc
+    return settings
+
+
 def rate_limited_token(
     request: Request,
     authorization: str | None = Header(default=None),
@@ -535,6 +860,35 @@ def rate_limited_token(
         validated = validate_bearer_token(authorization)
         request.state.validated_token_hash = validated
     return validated
+
+
+def _role_allows(role: str, method: str, path: str) -> bool:
+    if role == "admin":
+        return True
+    normalized_path = "/api" + path[3:] if path.startswith("/v1/") else path
+    read_paths = {
+        "/api/devices",
+        "/api/scans",
+        "/api/scans/trends",
+        "/api/schedule",
+        "/api/alerts",
+    }
+    if normalized_path in read_paths or normalized_path.startswith(
+        ("/api/scan/", "/api/scans/", "/api/report/")
+    ):
+        return method in {"GET", "HEAD"} or bool(
+            role == "operator"
+            and (
+                normalized_path == "/api/schedule"
+                or normalized_path.startswith("/api/schedule/")
+            )
+            and method in {"POST", "DELETE"}
+        )
+    return bool(
+        role == "operator"
+        and normalized_path == "/api/scan"
+        and method == "POST"
+    )
 
 
 def _is_api_path(path: str) -> bool:
@@ -551,6 +905,44 @@ def _api_error_response(
         content={"detail": detail},
         headers=headers,
     )
+
+
+def _record_request_audit(
+    request: Request,
+    status_code: int,
+) -> None:
+    principal = getattr(request.state, "principal", {})
+    route = request.scope.get("route")
+    resource = getattr(route, "path", request.url.path)
+    auth_path = request.url.path in {"/api/auth/token", "/v1/auth/token"}
+    action = (
+        "auth.login" if status_code < 400 else "auth.login_failed"
+    ) if auth_path else f"{request.method.lower()} {resource}"
+    actor = principal.get("username", "anonymous")
+    role = principal.get("role")
+    client_ip = request.client.host if request.client else None
+    details = json.dumps({"method": request.method, "status_code": status_code})
+    with db() as conn:
+        conn.execute(
+            "INSERT INTO audit_events"
+            "(occurred_at,actor,role,action,resource,client_ip,status_code,details_json) "
+            "VALUES(?,?,?,?,?,?,?,?)",
+            (
+                datetime.now(timezone.utc).isoformat(),
+                actor,
+                role,
+                action,
+                resource,
+                client_ip,
+                status_code,
+                details,
+            ),
+        )
+        conn.execute(
+            "DELETE FROM audit_events WHERE id <= "
+            "(SELECT id FROM audit_events ORDER BY id DESC LIMIT 1 OFFSET ?)",
+            (MAX_AUDIT_EVENTS - 1,),
+        )
 
 
 @app.exception_handler(HTTPException)
@@ -578,13 +970,30 @@ async def protect_dashboard_api(request: Request, call_next):
     is_auth_route = path in ("/api/auth/token", "/v1/auth/token")
     if is_versioned_api and not is_auth_route:
         try:
-            rate_limited_token(request, request.headers.get("authorization"))
+            token_hash = rate_limited_token(
+                request, request.headers.get("authorization")
+            )
+            principal = token_identity(token_hash)
+            request.state.principal = principal
+            if not _role_allows(
+                principal["role"], request.method, request.url.path
+            ):
+                raise HTTPException(403, "This account role cannot perform this action.")
         except HTTPException as exc:
             response = _api_error_response(exc.status_code, exc.detail, exc.headers)
         else:
             response = await call_next(request)
     else:
         response = await call_next(request)
+    if is_versioned_api and request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        try:
+            _record_request_audit(request, response.status_code)
+        except sqlite3.Error:
+            logger.exception("Could not record API audit event")
+            if response.status_code < 400:
+                response = _api_error_response(
+                    500, "The request completed but could not be audited."
+                )
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
@@ -607,7 +1016,11 @@ def dashboard():
 
 
 @app.post("/api/auth/token")
-def issue_api_token(request: Request, x_admin_secret: str | None = Header(default=None)):
+def issue_api_token(
+    request: Request,
+    x_admin_secret: str | None = Header(default=None),
+    x_api_key: str | None = Header(default=None),
+):
     now = time.time()
     configured_secret = get_configured_admin_secret()
     if not configured_secret:
@@ -634,17 +1047,33 @@ def issue_api_token(request: Request, x_admin_secret: str | None = Header(defaul
             retry_after = max(1, int(AUTH_WINDOW_SEC - (now - failures[0])))
             raise HTTPException(429, "Too many authentication failures.", headers={"Retry-After": str(retry_after)})
 
-    if not x_admin_secret or not secrets.compare_digest(
-        x_admin_secret.encode("utf-8"),
-        configured_secret.encode("utf-8"),
-    ):
+    supplied_key = x_api_key or x_admin_secret
+    is_admin = bool(x_admin_secret) and secrets.compare_digest(
+        x_admin_secret.encode("utf-8"), configured_secret.encode("utf-8")
+    )
+    key_record = None
+    if not is_admin and supplied_key:
+        key_digest = hashlib.sha256(supplied_key.encode("utf-8")).hexdigest()
+        with db() as conn:
+            key_record = conn.execute(
+                "SELECT k.id,k.user_id,u.username,u.role "
+                "FROM api_keys k JOIN team_users u ON u.id=k.user_id "
+                "WHERE k.token_hash=? AND k.revoked_at IS NULL "
+                "AND u.disabled_at IS NULL",
+                (key_digest,),
+            ).fetchone()
+    if not is_admin and not key_record:
         with auth_lock:
             auth_failures.setdefault(client_key, []).append(now)
-        raise HTTPException(401, "Invalid administrator secret.")
+        raise HTTPException(401, "Invalid administrator secret or API key.")
 
     with auth_lock:
         auth_failures.pop(client_key, None)
 
+    role = "admin" if is_admin else key_record["role"]
+    user_id = "local-admin" if is_admin else key_record["user_id"]
+    username = "local-admin" if is_admin else key_record["username"]
+    api_key_id = None if is_admin else key_record["id"]
     token = secrets.token_urlsafe(32)
     digest = hashlib.sha256(token.encode()).hexdigest()
     ttl = int(CONFIG.get("api", {}).get("token_ttl_hours", 24)) * 3600
@@ -660,10 +1089,175 @@ def issue_api_token(request: Request, x_admin_secret: str | None = Header(defaul
             (now - 60,),
         )
         conn.execute(
-            "INSERT OR REPLACE INTO api_tokens(token_hash,created_at,expires_at) VALUES(?,?,?)",
-            (digest, created_at, now + ttl),
+            "INSERT OR REPLACE INTO api_tokens"
+            "(token_hash,created_at,expires_at,role,user_id,api_key_id) "
+            "VALUES(?,?,?,?,?,?)",
+            (digest, created_at, now + ttl, role, user_id, api_key_id),
         )
-    return {"access_token": token, "token_type": "bearer", "expires_in": ttl}
+        if api_key_id:
+            conn.execute(
+                "UPDATE api_keys SET last_used_at=? WHERE id=?",
+                (created_at, api_key_id),
+            )
+    request.state.principal = {
+        "username": username,
+        "role": role,
+        "user_id": user_id,
+        "api_key_id": api_key_id,
+    }
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "expires_in": ttl,
+        "username": username,
+        "role": role,
+    }
+
+
+def _create_api_key(
+    conn: sqlite3.Connection, user_id: str, name: str
+) -> dict[str, str]:
+    if not name.strip():
+        raise HTTPException(400, "API key name cannot be blank.")
+    user = conn.execute(
+        "SELECT id,role,disabled_at FROM team_users WHERE id=?",
+        (user_id,),
+    ).fetchone()
+    if not user or user["disabled_at"] is not None:
+        raise HTTPException(404, "Active team member not found.")
+    raw_key = "ioth_" + secrets.token_urlsafe(32)
+    key_id = uuid.uuid4().hex
+    created_at = datetime.now(timezone.utc).isoformat()
+    conn.execute(
+        "INSERT INTO api_keys"
+        "(id,user_id,name,key_prefix,token_hash,created_at) VALUES(?,?,?,?,?,?)",
+        (
+            key_id,
+            user_id,
+            name.strip(),
+            raw_key[:12],
+            hashlib.sha256(raw_key.encode("utf-8")).hexdigest(),
+            created_at,
+        ),
+    )
+    return {
+        "id": key_id,
+        "name": name.strip(),
+        "key_prefix": raw_key[:12],
+        "api_key": raw_key,
+    }
+
+
+@app.get("/api/team/users")
+def list_team_users():
+    with db() as conn:
+        rows = conn.execute(
+            "SELECT u.id,u.username,u.role,u.created_at,u.disabled_at,"
+            "COUNT(CASE WHEN k.revoked_at IS NULL THEN 1 END) AS active_keys "
+            "FROM team_users u LEFT JOIN api_keys k ON k.user_id=u.id "
+            "GROUP BY u.id ORDER BY u.username COLLATE NOCASE"
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+@app.post("/api/team/users", status_code=201)
+def create_team_user(body: TeamUserRequest):
+    user_id = uuid.uuid4().hex
+    created_at = datetime.now(timezone.utc).isoformat()
+    with db() as conn:
+        try:
+            conn.execute(
+                "INSERT INTO team_users(id,username,role,created_at) VALUES(?,?,?,?)",
+                (user_id, body.username, body.role, created_at),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise HTTPException(409, "A team member with that username already exists.") from exc
+        initial_key = _create_api_key(
+            conn, user_id, f"Initial access for {body.username}"
+        )
+    return {
+        "id": user_id,
+        "username": body.username,
+        "role": body.role,
+        "created_at": created_at,
+        "initial_api_key": initial_key,
+    }
+
+
+@app.patch("/api/team/users/{user_id}")
+def update_team_user(user_id: str, body: TeamUserUpdate):
+    if user_id == "local-admin":
+        raise HTTPException(400, "The bootstrap administrator cannot be changed here.")
+    disabled_at = datetime.now(timezone.utc).isoformat() if body.disabled else None
+    with db() as conn:
+        result = conn.execute(
+            "UPDATE team_users SET role=?,disabled_at=? WHERE id=?",
+            (body.role, disabled_at, user_id),
+        )
+        if result.rowcount != 1:
+            raise HTTPException(404, "Team member not found.")
+        conn.execute("UPDATE api_keys SET revoked_at=? WHERE user_id=? AND ? IS NOT NULL",
+                     (disabled_at, user_id, disabled_at))
+        if body.disabled:
+            conn.execute("DELETE FROM api_tokens WHERE user_id=?", (user_id,))
+        else:
+            conn.execute(
+                "UPDATE api_tokens SET role=? WHERE user_id=?",
+                (body.role, user_id),
+            )
+    return {"updated": True}
+
+
+@app.delete("/api/team/users/{user_id}")
+def delete_team_user(user_id: str):
+    if user_id == "local-admin":
+        raise HTTPException(400, "The bootstrap administrator cannot be deleted.")
+    disabled_at = datetime.now(timezone.utc).isoformat()
+    with db() as conn:
+        result = conn.execute(
+            "UPDATE team_users SET disabled_at=? WHERE id=? AND disabled_at IS NULL",
+            (disabled_at, user_id),
+        )
+        if result.rowcount != 1:
+            raise HTTPException(404, "Active team member not found.")
+        conn.execute(
+            "UPDATE api_keys SET revoked_at=? WHERE user_id=? AND revoked_at IS NULL",
+            (disabled_at, user_id),
+        )
+        conn.execute("DELETE FROM api_tokens WHERE user_id=?", (user_id,))
+    return {"deleted": True}
+
+
+@app.get("/api/api-keys")
+def list_api_keys():
+    with db() as conn:
+        rows = conn.execute(
+            "SELECT k.id,k.user_id,u.username,k.name,k.key_prefix,k.created_at,"
+            "k.last_used_at,k.revoked_at FROM api_keys k "
+            "JOIN team_users u ON u.id=k.user_id ORDER BY k.created_at DESC"
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+@app.post("/api/api-keys", status_code=201)
+def create_api_key(body: ApiKeyRequest):
+    with db() as conn:
+        key = _create_api_key(conn, body.user_id, body.name)
+    return key
+
+
+@app.delete("/api/api-keys/{key_id}")
+def revoke_api_key(key_id: str):
+    revoked_at = datetime.now(timezone.utc).isoformat()
+    with db() as conn:
+        result = conn.execute(
+            "UPDATE api_keys SET revoked_at=? WHERE id=? AND revoked_at IS NULL",
+            (revoked_at, key_id),
+        )
+        if result.rowcount != 1:
+            raise HTTPException(404, "Active API key not found.")
+        conn.execute("DELETE FROM api_tokens WHERE api_key_id=?", (key_id,))
+    return {"revoked": True}
 
 
 @app.get("/api/devices", dependencies=[Depends(rate_limited_token)])
@@ -674,11 +1268,170 @@ def devices():
                 for r in conn.execute("SELECT * FROM devices ORDER BY online DESC, ip")]
 
 
+@app.get("/api/settings")
+def read_application_settings():
+    return get_application_settings()
+
+
+@app.put("/api/settings")
+def update_application_settings(
+    body: ApplicationSettingsUpdate,
+    request: Request,
+):
+    ports = validate_ports(body.default_scan_ports)
+    values = {
+        "default_scan_timeout": body.default_scan_timeout,
+        "default_scan_ports": ports,
+        "auto_refresh_seconds": body.auto_refresh_seconds,
+        "history_page_size": body.history_page_size,
+    }
+    updated_at = datetime.now(timezone.utc).isoformat()
+    updated_by = getattr(request.state, "principal", {}).get(
+        "username", "local-admin"
+    )
+    with db() as conn:
+        conn.executemany(
+            "INSERT INTO app_settings(key,value,updated_at,updated_by) "
+            "VALUES(?,?,?,?) ON CONFLICT(key) DO UPDATE SET "
+            "value=excluded.value,updated_at=excluded.updated_at,"
+            "updated_by=excluded.updated_by",
+            [
+                (key, json.dumps(value), updated_at, updated_by)
+                for key, value in values.items()
+            ],
+        )
+    return values
+
+
+@app.get("/api/scans")
+def list_scan_history(
+    status: str | None = None,
+    limit: int = Query(default=25, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=1_000_000),
+):
+    allowed_statuses = {"queued", "running", "completed", "partial", "failed"}
+    if status and status not in allowed_statuses:
+        raise HTTPException(400, "Invalid scan status filter.")
+    with db() as conn:
+        total = conn.execute(
+            "SELECT COUNT(*) FROM scans WHERE (? IS NULL OR status=?)",
+            (status, status),
+        ).fetchone()[0]
+        rows = conn.execute(
+            "SELECT id,created_at,subnet,status,results,errors FROM scans "
+            "WHERE (? IS NULL OR status=?) "
+            "ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?",
+            (status, status, limit, offset),
+        ).fetchall()
+    items = []
+    for row in rows:
+        try:
+            results = json.loads(row["results"] or "[]")
+            errors = json.loads(row["errors"] or "[]")
+        except json.JSONDecodeError as exc:
+            logger.exception("Corrupt scan history row %s", row["id"])
+            raise HTTPException(500, "Stored scan history could not be read.") from exc
+        items.append(
+            {
+                "id": row["id"],
+                "created_at": row["created_at"],
+                "subnet": row["subnet"],
+                "status": row["status"],
+                "device_count": len(results) if isinstance(results, list) else 0,
+                "error_count": len(errors) if isinstance(errors, list) else 0,
+            }
+        )
+    return {"items": items, "total": total, "limit": limit, "offset": offset}
+
+
+@app.get("/api/scans/trends")
+def scan_history_trends(days: int = Query(default=7, ge=1, le=90)):
+    today = datetime.now(UTC).date()
+    start_day = today - timedelta(days=days - 1)
+    with db() as conn:
+        rows = conn.execute(
+            "SELECT substr(created_at,1,10) AS scan_day,status,COUNT(*) AS total "
+            "FROM scans WHERE created_at>=? GROUP BY scan_day,status",
+            (datetime.combine(start_day, datetime.min.time(), UTC).isoformat(),),
+        ).fetchall()
+    by_day: dict[str, dict[str, int]] = {}
+    for row in rows:
+        counters = by_day.setdefault(
+            row["scan_day"],
+            {"total": 0, "queued": 0, "running": 0, "completed": 0, "partial": 0, "failed": 0},
+        )
+        count = int(row["total"])
+        counters["total"] += count
+        if row["status"] in counters:
+            counters[row["status"]] += count
+    return {
+        "days": days,
+        "items": [
+            {
+                "date": (start_day + timedelta(days=offset)).isoformat(),
+                **by_day.get(
+                    (start_day + timedelta(days=offset)).isoformat(),
+                    {"total": 0, "queued": 0, "running": 0, "completed": 0, "partial": 0, "failed": 0},
+                ),
+            }
+            for offset in range(days)
+        ],
+    }
+
+
+@app.get("/api/audit-log")
+def list_audit_events(
+    action: str | None = Query(default=None, max_length=128),
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0, le=1_000_000),
+):
+    with db() as conn:
+        total = conn.execute(
+            "SELECT COUNT(*) FROM audit_events WHERE (? IS NULL OR action=?)",
+            (action, action),
+        ).fetchone()[0]
+        rows = conn.execute(
+            "SELECT id,occurred_at,actor,role,action,resource,client_ip,"
+            "status_code,details_json FROM audit_events "
+            "WHERE (? IS NULL OR action=?) "
+            "ORDER BY id DESC LIMIT ? OFFSET ?",
+            (action, action, limit, offset),
+        ).fetchall()
+    try:
+        items = [
+            {
+                **{key: row[key] for key in (
+                    "id",
+                    "occurred_at",
+                    "actor",
+                    "role",
+                    "action",
+                    "resource",
+                    "client_ip",
+                    "status_code",
+                )},
+                "details": json.loads(row["details_json"] or "{}"),
+            }
+            for row in rows
+        ]
+    except json.JSONDecodeError as exc:
+        logger.exception("Corrupt API audit event encountered")
+        raise HTTPException(500, "Stored audit history could not be read.") from exc
+    return {"items": items, "total": total, "limit": limit, "offset": offset}
+
+
 @app.post("/api/scan")
 def start_scan(body: ScanRequest):
     if not body.authorized:
         raise HTTPException(400, "Confirm that you are authorized to assess these networks.")
-    job_id = launch_scan(body.subnet, body.ports, body.timeout)
+    settings = get_application_settings()
+    ports = body.ports if body.ports is not None else settings["default_scan_ports"]
+    timeout = (
+        body.timeout
+        if body.timeout is not None
+        else settings["default_scan_timeout"]
+    )
+    job_id = launch_scan(body.subnet, ports, timeout)
     return {"id": job_id, "status": "queued"}
 
 
@@ -729,22 +1482,180 @@ def scan_results(scan_id: str):
 
 @app.post("/api/alerts/config")
 def set_alert_config(body: AlertConfig):
-    # Secrets are accepted only at runtime and never returned or written to logs.
-    os.environ["IOT_HUNTER_ALERT_CONFIG"] = body.model_dump_json()
-    return {"saved": True, "message": "Alert settings loaded for this process. Configure environment secrets for persistent deployments."}
+    if body.email_enabled:
+        raise HTTPException(501, "Email alert delivery is not implemented.")
+    with db() as conn:
+        has_config = conn.execute(
+            "SELECT 1 FROM alert_config WHERE id=1"
+        ).fetchone()
+    cipher = _alert_cipher() if has_config or (
+        body.telegram_enabled or body.webhook_enabled
+    ) else None
+    previous = _read_alert_config(cipher)
+    config = dict(previous)
+
+    if body.telegram_enabled is not None:
+        if body.telegram_enabled:
+            token = (body.telegram_bot_token or "").strip() or previous.get(
+                "telegram_bot_token", ""
+            )
+            chat_id = (body.telegram_chat_id or "").strip() or previous.get(
+                "telegram_chat_id", ""
+            )
+            if not token or not chat_id:
+                raise HTTPException(
+                    400, "Telegram requires both a bot token and chat ID."
+                )
+            if not re.fullmatch(r"-?\d+|@\w{5,}", chat_id):
+                raise HTTPException(400, "Invalid Telegram chat ID.")
+            config.update(
+                telegram_enabled=True,
+                telegram_bot_token=token,
+                telegram_chat_id=chat_id,
+            )
+        else:
+            config.update(
+                telegram_enabled=False,
+                telegram_bot_token="",
+                telegram_chat_id="",
+            )
+
+    new_webhook_secret = None
+    if body.webhook_enabled is not None:
+        if body.webhook_enabled:
+            submitted_url = (body.webhook_url or "").strip()
+            webhook_url = (
+                _validate_webhook_url(submitted_url)
+                if submitted_url
+                else previous.get("webhook_url", "")
+            )
+            if not webhook_url:
+                raise HTTPException(
+                    400, "Webhook delivery requires an HTTPS URL."
+                )
+            webhook_secret = previous.get("webhook_secret", "")
+            if not webhook_secret:
+                webhook_secret = secrets.token_urlsafe(32)
+                new_webhook_secret = webhook_secret
+            config.update(
+                webhook_enabled=True,
+                webhook_url=webhook_url,
+                webhook_secret=webhook_secret,
+            )
+        else:
+            config.update(
+                webhook_enabled=False, webhook_url="", webhook_secret=""
+            )
+
+    if body.telegram_enabled is None and body.webhook_enabled is None:
+        raise HTTPException(400, "No alert channel settings were provided.")
+
+    telegram_configured = bool(config.get("telegram_bot_token"))
+    webhook_configured = bool(config.get("webhook_url"))
+    if not config.get("telegram_enabled") and not config.get("webhook_enabled"):
+        with db() as conn:
+            conn.execute("DELETE FROM alert_config WHERE id=1")
+    else:
+        if cipher is None:
+            cipher = _alert_cipher()
+        _save_alert_config(config, cipher)
+
+    result = {
+        "saved": True,
+        "telegram_enabled": bool(config.get("telegram_enabled")),
+        "telegram_configured": telegram_configured,
+        "webhook_enabled": bool(config.get("webhook_enabled")),
+        "webhook_configured": webhook_configured,
+    }
+    if new_webhook_secret:
+        result["webhook_signing_secret"] = new_webhook_secret
+    return result
+
+
+@app.get("/api/alerts/config")
+def read_alert_config():
+    config = _read_alert_config()
+    return {
+        "telegram_enabled": bool(config.get("telegram_enabled")),
+        "telegram_configured": bool(config.get("telegram_bot_token")),
+        "webhook_enabled": bool(config.get("webhook_enabled")),
+        "webhook_configured": bool(config.get("webhook_url")),
+    }
+
+
+@app.get("/api/alerts")
+def list_alerts(
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0, le=1_000_000),
+):
+    with db() as conn:
+        total = conn.execute("SELECT COUNT(*) FROM alerts").fetchone()[0]
+        rows = conn.execute(
+            "SELECT id,created_at,kind,message,payload FROM alerts "
+            "ORDER BY id DESC LIMIT ? OFFSET ?",
+            (limit, offset),
+        ).fetchall()
+    try:
+        items = [
+            {
+                "id": row["id"],
+                "created_at": row["created_at"],
+                "kind": row["kind"],
+                "message": row["message"],
+                "payload": json.loads(row["payload"] or "{}"),
+            }
+            for row in rows
+        ]
+    except json.JSONDecodeError as exc:
+        logger.exception("Corrupt alert history row encountered")
+        raise HTTPException(500, "Stored alert history could not be read.") from exc
+    return {"items": items, "total": total, "limit": limit, "offset": offset}
+
+
+@app.post("/api/alerts/test")
+def test_alert_delivery(
+    channel: Literal["telegram", "webhook"] | None = None,
+):
+    config = _read_alert_config()
+    channels = [
+        name
+        for name in ("telegram", "webhook")
+        if config.get(f"{name}_enabled") and (channel is None or channel == name)
+    ]
+    if not channels:
+        raise HTTPException(400, "Configure an alert destination first.")
+    failures = _send_alert_notifications(
+        "IoT Hunter alert delivery test.", channel_filter=channel
+    )
+    sent = [name for name in channels if name not in failures]
+    if failures:
+        raise HTTPException(
+            502,
+            {"message": "One or more alert destinations failed.", "failed": failures},
+        )
+    return {"sent": sent}
 
 
 @app.post("/api/schedule")
 def add_schedule(body: ScheduleRequest):
     nets = validate_subnets(body.subnet)
-    ports = validate_ports(body.ports)
+    settings = get_application_settings()
+    ports = validate_ports(
+        body.ports
+        if body.ports is not None
+        else settings["default_scan_ports"]
+    )
     try:
         from apscheduler.triggers.cron import CronTrigger
         trigger = CronTrigger.from_crontab(body.cron_expr)
     except ValueError as exc:
         raise HTTPException(400, f"Invalid cron expression: {exc}") from exc
     schedule_id = uuid.uuid4().hex[:12]
-    timeout = body.timeout
+    timeout = (
+        body.timeout
+        if body.timeout is not None
+        else settings["default_scan_timeout"]
+    )
     with db() as conn:
         conn.execute(
             "INSERT INTO schedules(id,cron_expr,subnet,ports,timeout,created_at) "
@@ -827,8 +1738,12 @@ def delete_schedule(schedule_id: str):
 
 # Backward-compatible versioned API aliases.
 @app.post("/v1/auth/token")
-def issue_v1_api_token(request: Request, x_admin_secret: str | None = Header(default=None)):
-    return issue_api_token(request, x_admin_secret)
+def issue_v1_api_token(
+    request: Request,
+    x_admin_secret: str | None = Header(default=None),
+    x_api_key: str | None = Header(default=None),
+):
+    return issue_api_token(request, x_admin_secret, x_api_key)
 
 
 @app.get("/v1/devices")

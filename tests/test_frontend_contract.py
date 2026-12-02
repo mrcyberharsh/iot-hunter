@@ -50,7 +50,19 @@ def test_frontend_api_operations_match_fastapi_openapi(dashboard):
             "/api/scan/{scan_id}/status",
             "api('/api/scan/' + encodeURIComponent(currentJob) + '/status')",
         ),
-        ("post", "/api/alerts/config", "api('/api/alerts/config', {method:'POST'"),
+        ("post", "/api/alerts/config", "api('/api/alerts/config', {"),
+        ("get", "/api/alerts/config", "api('/api/alerts/config')"),
+        ("get", "/api/alerts", "api('/api/alerts?limit=50')"),
+        ("post", "/api/alerts/test", "api('/api/alerts/test'"),
+        ("get", "/api/scans", "api('/api/scans?'"),
+        ("get", "/api/scans/trends", "api('/api/scans/trends?days=7')"),
+        ("get", "/api/settings", "api('/api/settings')"),
+        ("put", "/api/settings", "api('/api/settings',"),
+        ("get", "/api/team/users", "api('/api/team/users')"),
+        ("post", "/api/team/users", "api('/api/team/users',"),
+        ("get", "/api/api-keys", "api('/api/api-keys')"),
+        ("post", "/api/api-keys", "api('/api/api-keys',"),
+        ("get", "/api/audit-log", "api('/api/audit-log?limit=100')"),
         ("get", "/api/schedule", "api('/api/schedule')"),
         ("post", "/api/schedule", "api('/api/schedule', {method:'POST'"),
         (
@@ -73,7 +85,7 @@ def test_frontend_dom_and_request_fields_match_backend_models(dashboard):
 
     assert len(parser.ids) == len(ids), "Dashboard element IDs must remain unique."
     assert referenced_ids <= ids
-    assert "JSON.stringify({subnet, ports, timeout:3, authorized:true})" in script
+    assert "JSON.stringify({subnet, ports, timeout:defaultScanTimeout, authorized:true})" in script
     assert {"subnet", "ports", "timeout", "authorized"} <= set(
         webapp.ScanRequest.model_fields
     )
@@ -85,9 +97,7 @@ def test_frontend_dom_and_request_fields_match_backend_models(dashboard):
     )
 
 
-def test_frontend_represents_partial_scans_schedule_history_and_unavailable_telegram(
-    dashboard,
-):
+def test_frontend_represents_partial_scans_schedule_history_and_telegram(dashboard):
     _, script = dashboard
 
     assert "'partial'" in script
@@ -96,7 +106,8 @@ def test_frontend_represents_partial_scans_schedule_history_and_unavailable_tele
     assert "x.last_status" in script
     assert "x.last_run_at" in script
     assert "x.last_error" in script
-    assert "Telegram delivery is not implemented by this backend." in FRONTEND_HTML.read_text(
+    assert 'id="alertsPage"' in FRONTEND_HTML.read_text(encoding="utf-8")
+    assert "Encrypted Telegram delivery configuration" in FRONTEND_HTML.read_text(
         encoding="utf-8"
     )
 
@@ -119,9 +130,13 @@ def test_redesigned_dashboard_preserves_tools_and_labels_unavailable_history(das
         "riskBars",
         "scheduleAdd",
     } <= ids
-    assert 'data-page="coming" data-feature="Scan History"' in html
-    assert "Historical scan trends are not available from the current API." in html
-    assert "Telegram delivery is not implemented by this backend." in html
+    assert 'id="historyPage"' in html
+    assert 'id="apiKeysPage"' in html
+    assert 'id="teamPage"' in html
+    assert 'id="auditPage"' in html
+    assert 'id="settingsPage"' in html
+    assert "function loadHistory()" in script
+    assert "function loadAlerts()" in script
     assert "Critical CVE references" not in html
     assert "function renderDashboard(state = 'ready')" in script
     assert "const onlineCount = devices.filter(d => d.online).length" in script
@@ -138,5 +153,19 @@ def test_about_page_uses_project_logo_and_documents_verified_project_details():
     assert "Python 3.11+" in html
     assert "Safe and authorized use" in html
     assert "Firmware analysis safeguards" in html
-    assert "Telegram message delivery are not currently provided by the backend." in html
+    assert "optional encrypted credentials" in html
     assert "dual-licensed under AGPL-3.0 and a commercial license" in html
+
+
+def test_coming_soon_pages_are_hidden_until_selected_and_profile_is_local_only(dashboard):
+    _, script = dashboard
+    html = FRONTEND_HTML.read_text(encoding="utf-8")
+
+    assert 'id="comingPage" class="app-page coming-page"' in html
+    assert ".coming-page.active { display: grid; }" in html
+    assert 'id="profilePage" class="app-page"' in html
+    assert 'data-page="profile"' in html
+    assert 'id="profileButton"' in html
+    assert "function renderProfile()" in script
+    assert "Authenticated in this browser" in script
+    assert "Secret and token values are never displayed here" in html

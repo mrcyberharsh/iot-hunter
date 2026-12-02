@@ -1,6 +1,7 @@
 """Shared fixtures for isolated database and API tests."""
 import pytest
 import webapp
+from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 
 
@@ -35,6 +36,10 @@ def client(isolated_db, monkeypatch):
     monkeypatch.setenv(
         "IOT_HUNTER_ADMIN_SECRET",
         "test-admin-secret-for-iot-hunter-ci-only-48chars",
+    )
+    monkeypatch.setenv(
+        "IOT_HUNTER_ENCRYPTION_KEY",
+        Fernet.generate_key().decode("ascii"),
     )
     webapp.auth_failures.clear()
     webapp.jobs.clear()

@@ -136,10 +136,9 @@ The v4 dashboard wraps the existing scanning engine in a **FastAPI dark-mode web
 
 The dashboard opens on a compact asset overview with inventory-backed device, vendor,
 port, and heuristic-risk summaries. Asset Discovery, Device Fingerprinting, Network
-Map, Risk Intelligence, Reports & Exports, and Scheduled Scans reuse the existing
-API-backed tools. Risk labels are local indicators, not CVSS scores. Scan history,
-historical trend charts, and alert delivery are marked **Coming Soon** because the
-current API does not provide those capabilities.
+Map, Risk Intelligence, Reports & Exports, Scheduled Scans, scan history, team access,
+API keys, audit history, and application settings use the existing API and SQLite
+storage. Risk labels are local indicators, not CVSS scores.
 
 ### 🐳 Docker Deployment
 
@@ -173,6 +172,25 @@ The optional systemd user service does not use `sudo`; an active user systemd ma
 
 The API refuses to start unless `IOT_HUNTER_ADMIN_SECRET` is set to at least 32 characters. Use a randomly generated value, keep it private, and do not use the example placeholder.
 
+To persist Telegram or webhook credentials, also set `IOT_HUNTER_ENCRYPTION_KEY`
+to a Fernet key generated with:
+
+```bash
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
+
+Keep this key outside the database and back it up securely. Without it, alert secrets
+cannot be saved. Telegram and webhooks are optional; delivery failures do not change
+scan results. Webhooks require HTTPS on port 443, resolve only to public IP addresses,
+are pinned to the validated IP for delivery, do not follow redirects, and use an
+`X-IoT-Hunter-Signature` HMAC header with a timestamp that receivers should validate
+to limit replay. The signing secret is shown only when first configured; save it
+securely.
+
+Role-bound API keys are stored as salted PBKDF2-HMAC-SHA256 verifiers (600,000
+iterations). API keys created by earlier pre-release builds that stored plain
+SHA-256 digests are revoked during database initialization and must be reissued.
+
 ### Local Web Dashboard
 
 ```bash
@@ -186,17 +204,27 @@ IOT_HUNTER_ADMIN_SECRET="$(openssl rand -hex 24)" PYTHONPATH=backend \
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/` | Dark-mode single-page web dashboard |
-| `POST` | `/api/auth/token` | Issue Bearer token via `X-Admin-Secret` header |
+| `POST` | `/api/auth/token` | Issue Bearer token via the bootstrap `X-Admin-Secret` or a role-bound `X-API-Key` |
 | `POST` | `/api/scan` | Trigger an explicitly authorized subnet scan |
 | `GET` | `/api/scan/{id}/status` | Poll active scan progress and state |
 | `GET` | `/api/devices` | Retrieve discovered device inventory |
+| `GET` | `/api/scans` | Paginated scan history |
+| `GET` | `/api/scans/trends` | Aggregated persisted scan counts by day |
 | `POST` | `/api/schedule` | Configure cron-based recurring scans |
 | `GET` | `/api/schedule` | List configured schedules and last execution status |
 | `DELETE` | `/api/schedule/{id}` | Remove a scheduled scan |
-| `POST` | `/api/alerts/config` | Apply process-local alert settings |
+| `GET` | `/api/alerts` | Paginated alert history |
+| `GET` / `POST` | `/api/alerts/config` | Read delivery status or save encrypted alert settings |
+| `POST` | `/api/alerts/test` | Send a test notification to configured channels |
+| `GET` / `PUT` | `/api/settings` | Read or update safe application defaults |
+| `GET` / `POST` | `/api/team/users` | List or add role-bound team members |
+| `PATCH` / `DELETE` | `/api/team/users/{id}` | Update or disable a team member |
+| `GET` / `POST` | `/api/api-keys` | List or create one-time API keys |
+| `DELETE` | `/api/api-keys/{id}` | Revoke a key and its active sessions |
+| `GET` | `/api/audit-log` | Paginated redacted management audit history |
 | `GET` | `/api/report/{id}/pdf` | Download generated PDF audit report |
 
-> **v4 Preview Caveats:** Scheduled scans are persisted in SQLite and restored on startup; the API does not expose a next-run timestamp. Scan progress is reported by completed subnet, not per host. Telegram delivery is unavailable: the alert endpoint accepts process-local configuration but does not send notifications. Redis is provisioned but not wired into the scan queue. Do not expose port `8080` directly to the public internet without a TLS reverse proxy and hardened access controls.
+> **v4 Preview Caveats:** Scheduled scans are persisted in SQLite and restored on startup; the API does not expose a next-run timestamp. Scan progress is reported by completed subnet, not per host. Email delivery and Redis-backed scan queues are not implemented. Do not expose port `8080` directly to the public internet without a TLS reverse proxy and hardened access controls.
 
 ### Verify changes
 

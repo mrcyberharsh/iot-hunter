@@ -440,6 +440,16 @@
     .card-header p { font-size: 9px; }
     .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
     .panel-heading h2 { margin: 0; font-size: 12px; font-weight: 600; }
+    .panel-link { border: 0; background: transparent; color: var(--cyan); font-size: 10px; }
+    .activity-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    .activity-row:last-child { border-bottom: 0; }
+    #dashboardAlertCenter .activity-row { grid-template-columns: 90px minmax(0, 1fr); }
+    #dashboardAlertCenter .activity-row span:last-child { grid-column: 2; font-size: 9px; }
+    .trend-list { display: grid; gap: 8px; }
+    .trend-row { display: grid; grid-template-columns: 82px minmax(60px, 1fr) 120px; align-items: center; gap: 9px; color: var(--muted); font-size: 10px; }
+    .trend-track { height: 7px; overflow: hidden; border-radius: 999px; background: #20293a; }
+    .trend-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--purple)); }
+    .trend-counts { text-align: right; white-space: nowrap; }
     .panel-note { color: var(--muted); font-size: 9px; line-height: 1.4; }
     .coming-chip {
       flex: 0 0 auto; padding: 3px 6px; border: 1px solid #333a44;
@@ -492,7 +502,8 @@
     .recent-assets .inventory-toolbar { display: none; }
     .asset-name { display: flex; align-items: center; gap: 7px; }
     .asset-icon { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 4px; background: #1c2837; color: #8bb9ec; }
-    .coming-page { min-height: 310px; display: grid; place-items: center; }
+    .coming-page { min-height: 310px; place-items: center; }
+    .coming-page.active { display: grid; }
     .coming-card { width: min(460px, 100%); padding: 26px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); text-align: center; }
     .coming-card h2 { margin: 11px 0 7px; font-size: 18px; }
     .coming-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
@@ -531,6 +542,43 @@
     .about-list li::before { position: absolute; top: 5px; left: 0; width: 4px; height: 4px; border-radius: 50%; background: #5ea5ee; content: ""; }
     .about-list code { color: #c8d6e5; font-family: "SFMono-Regular", Consolas, monospace; font-size: 9px; }
     .about-note { margin-top: 10px !important; padding: 9px; border-left: 2px solid #3b82f6; background: rgba(59,130,246,.06); }
+    .profile-button {
+      display: flex; align-items: center; gap: 8px; padding: 2px 6px;
+      border: 1px solid transparent; border-radius: 6px; background: transparent;
+      color: var(--text); text-align: left;
+    }
+    .profile-button:hover { border-color: var(--line); background: #11151a; }
+    .profile-avatar {
+      display: grid; flex: 0 0 auto; place-items: center; width: 28px; height: 28px;
+      border: 1px solid #34516e; border-radius: 50%; background: #17283a;
+      color: #a7d2ff; font-size: 9px; font-weight: 700;
+    }
+    .profile-avatar.large { width: 48px; height: 48px; font-size: 13px; }
+    .profile-layout { display: grid; grid-template-columns: minmax(220px, .75fr) minmax(0, 1.25fr); gap: 10px; }
+    .management-stack { display: grid; gap: 14px; }
+    .management-form { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; }
+    .management-form .field { min-width: 180px; flex: 1 1 180px; }
+    .management-note { color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .management-message { min-height: 16px; margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+    .secret-once { display: none; margin-top: 10px; padding: 12px; border: 1px solid rgba(34,211,238,.25); border-radius: 9px; background: rgba(34,211,238,.045); overflow-wrap: anywhere; }
+    .secret-once.visible { display: block; }
+    .secret-once code { color: var(--cyan); user-select: all; }
+    .management-table td { white-space: normal; }
+    .management-table .compact-action { height: 30px; padding: 0 9px; font-size: 10px; }
+    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .profile-card { padding: 16px; }
+    .profile-identity { display: flex; align-items: center; gap: 12px; }
+    .profile-identity strong { display: block; font-size: 13px; }
+    .profile-identity span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .profile-card h3 { margin: 0 0 12px; font-size: 12px; }
+    .profile-details { display: grid; gap: 0; margin: 0; }
+    .profile-details div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 10px; }
+    .profile-details dt { color: var(--muted); }
+    .profile-details dd { margin: 0; color: #dce5ee; text-align: right; }
+    .profile-note { margin: 12px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .profile-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+    .profile-actions button { min-height: 30px; padding: 0 10px; border: 1px solid #3b3033; border-radius: 5px; background: #1b1315; color: #e9a1a1; font-size: 10px; }
+    .profile-actions button:hover { border-color: #9c4a4a; background: #281719; }
     .page-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(300px, .9fr); gap: 10px; margin-top: 10px; }
     .page-grid.single { grid-template-columns: 1fr; }
     .dashboard-analytics .health-card { display: block; }
@@ -549,18 +597,16 @@
     }
     .collapse-btn svg { width: 15px; height: 15px; }
     body.sidebar-collapsed .collapse-btn { display: grid; right: 15px; }
-    .sidebar { padding-top: 62px; overflow-y: auto; }
+    .sidebar { padding-top: 118px; overflow-y: auto; }
     .brand {
-      position: absolute; top: 12px; left: 9px; right: 46px; display: flex;
-      align-items: center; gap: 7px; height: 24px; padding: 0; overflow: hidden;
+      position: absolute; top: 7px; left: 10px; right: 43px; display: flex;
+      flex-direction: column; align-items: flex-start; gap: 3px; height: auto; padding: 0; overflow: hidden;
     }
-    .brand-mark {
-      width: 23px; height: 23px; flex-basis: 23px; border-radius: 6px;
-      font-size: 9px; letter-spacing: -.5px;
-    }
-    .brand-copy strong { font-size: 11px; }
-    .brand-copy span { margin-top: 1px; font-size: 7px; letter-spacing: .08em; }
-    body.sidebar-collapsed .brand { left: 16px; right: auto; }
+    .brand-logo { display: block; width: 112px; max-width: 100%; height: auto; border-radius: 3px; }
+    .brand-version { display: block; color: #9aa4b2; font-size: 8px; letter-spacing: .1em; line-height: 1.2; }
+    body.sidebar-collapsed .brand { left: 12px; right: auto; }
+    body.sidebar-collapsed .brand-logo { width: 32px; }
+    body.sidebar-collapsed .brand-version { display: none; }
     .dashboard-empty { height: 100px; color: var(--muted); text-align: center; }
     .dashboard-device-link { border: 0; background: transparent; color: #82b8f1; font-size: 9px; }
     .dashboard-device-link:hover { color: #c4e1ff; text-decoration: underline; }
@@ -577,8 +623,7 @@
     }
     @media (max-width: 900px) {
       :root { --sidebar: 194px; }
-      .sidebar { padding-top: 44px; }
-      .brand { display: flex; top: 10px; }
+      .sidebar { padding-top: 118px; }
       .sidebar-backdrop { position: fixed; inset: 0; }
       .global-search { width: min(220px, 40vw); }
       .profile-label { display: none; }
@@ -601,6 +646,8 @@
       .about-hero { grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 13px; padding: 12px; }
       .about-intro h2 { font-size: 21px; }
       .about-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .profile-layout { grid-template-columns: 1fr; }
+      .settings-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 480px) {
       .topbar { gap: 6px; }
@@ -619,6 +666,7 @@
       .about-intro h2 { font-size: 20px; }
       .about-feature-grid { grid-template-columns: 1fr; }
       .about-card.wide { grid-column: auto; }
+      .profile-layout { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -629,8 +677,8 @@
   <div class="app-shell">
     <aside class="sidebar" aria-label="Primary navigation">
       <div class="brand">
-        <div class="brand-mark">IH</div>
-        <div class="brand-copy"><strong>IoT Hunter</strong><span>MR CYBER PULSE</span></div>
+        <img class="brand-logo" src="/assets/logo.png" alt="IoT Hunter">
+        <span class="brand-version">VERSION 4.0.0</span>
       </div>
       <button class="collapse-btn" id="sidebarCollapse" type="button" aria-label="Collapse sidebar" title="Collapse sidebar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -646,25 +694,24 @@
       </nav>
       <div class="nav-label">Management</div>
       <nav class="nav">
-        <a href="#history" data-page="coming" data-feature="Scan History" title="Scan History"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Scan History</span></a>
+        <a href="#history" data-page="history" title="Scan History"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Scan History</span></a>
         <a href="#reports" data-page="reports" title="Reports & Exports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg><span>Reports &amp; Exports</span></a>
         <a href="#alerts" data-page="alerts" title="Alerts & Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Alerts &amp; Notifications</span></a>
         <a href="#scheduled" data-page="schedules" title="Scheduled Scans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Scheduled Scans</span></a>
       </nav>
       <div class="nav-label">Integrations</div>
       <nav class="nav">
-        <a href="#integrations" data-page="coming" data-feature="Integrations" title="Integrations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1"/></svg><span>Integrations</span></a>
-        <a href="#api-keys" data-page="coming" data-feature="API Keys" title="API Keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 8-8M16 7l2 2"/></svg><span>API Keys</span></a>
-        <a href="#webhooks" data-page="coming" data-feature="Webhooks" title="Webhooks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20M8 12h8"/></svg><span>Webhooks</span></a>
+        <a href="#api-keys" data-page="api-keys" title="API Keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 8-8M16 7l2 2"/></svg><span>API Keys</span></a>
+        <a href="#webhooks" data-page="webhooks" title="Webhooks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20M8 12h8"/></svg><span>Webhooks</span></a>
       </nav>
       <div class="nav-label">Settings</div>
       <nav class="nav">
-        <a href="#settings" data-page="coming" data-feature="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19 13a2 2 0 0 0 1.5 2l.1.1-2 3.4-.2-.1a2 2 0 0 0-2.4.3h-.1v.2h-4v-.2a2 2 0 0 0-2.4-.3l-.2.1-2-3.4.1-.1a2 2 0 0 0 0-3.8l-.1-.1 2-3.4.2.1a2 2 0 0 0 2.4-.3V7h4v.2a2 2 0 0 0 2.4.3l.2-.1 2 3.4-.1.1A2 2 0 0 0 19 13Z"/></svg><span>Settings</span></a>
-        <a href="#team" data-page="coming" data-feature="Team & Access" title="Team & Access"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg><span>Team &amp; Access</span></a>
-        <a href="#audit" data-page="coming" data-feature="Audit Logs" title="Audit Logs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span>Audit Logs</span></a>
+        <a href="#profile" data-page="profile" title="Profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span></a>
+        <a href="#settings" data-page="settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19 13a2 2 0 0 0 1.5 2l.1.1-2 3.4-.2-.1a2 2 0 0 0-2.4.3h-.1v.2h-4v-.2a2 2 0 0 0-2.4-.3l-.2.1-2-3.4.1-.1a2 2 0 0 0 0-3.8l-.1-.1 2-3.4.2.1a2 2 0 0 0 2.4-.3V7h4v.2a2 2 0 0 0 2.4.3l.2-.1 2 3.4-.1.1A2 2 0 0 0 19 13Z"/></svg><span>Settings</span></a>
+        <a href="#team" data-page="team" title="Team & Access"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg><span>Team &amp; Access</span></a>
+        <a href="#audit" data-page="audit" title="Audit Logs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span>Audit Logs</span></a>
         <a href="#about" data-page="about" title="About"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>About</span></a>
       </nav>
-      <div class="sidebar-footer"><div class="system-card"><div class="system-row">IOT HUNTER · v4.0.0</div></div></div>
     </aside>
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
@@ -682,12 +729,14 @@
           <button class="icon-button" id="refreshTop" type="button" title="Refresh" aria-label="Refresh inventory">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
           </button>
-          <button class="icon-button" type="button" disabled title="Notifications — Coming Soon" aria-label="Notifications coming soon">
+          <button class="icon-button" id="notificationsBtn" type="button" title="Open alert history" aria-label="Open alert history">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
           </button>
-          <select class="filter-select date-range" aria-label="Dashboard date range" disabled title="Historical dashboard ranges — Coming Soon"><option>Current inventory</option></select>
           <button class="primary-button" id="exportReport" type="button" title="Export current inventory as CSV">Export CSV</button>
-          <div class="profile-label"><strong>Local admin</strong><span>Administrator</span></div>
+          <button class="profile-button" id="profileButton" type="button" aria-label="Open profile">
+            <span class="profile-avatar" id="profileAvatar" aria-hidden="true">LA</span>
+            <span class="profile-label"><strong id="profileName">Local admin</strong><span id="profileRole">Administrator</span></span>
+          </button>
           <button class="icon-button" id="logoutBtn" type="button" title="Logout" aria-label="Logout">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg>
           </button>
@@ -721,8 +770,8 @@
               </div>
             </section>
             <section class="card compact-card">
-              <div class="panel-heading"><h2>Scan activity</h2><span class="coming-chip">Coming Soon</span></div>
-              <div class="chart-placeholder">Historical scan trends are not available from the current API.</div>
+              <div class="panel-heading"><h2>Recent scans</h2><button id="openHistory" class="panel-link" type="button">View history</button></div>
+              <div id="dashboardScanActivity" class="chart-placeholder">Loading scan activity…</div>
             </section>
           </div>
 
@@ -740,8 +789,8 @@
               <div id="portSummary" class="bar-list"><span class="panel-note">Loading inventory…</span></div>
             </section>
             <section class="card compact-card">
-              <div class="panel-heading"><h2>Alert center</h2><span class="coming-chip">Coming Soon</span></div>
-              <p class="panel-note">The current backend does not provide alert history or send Telegram notifications.</p>
+              <div class="panel-heading"><h2>Alert center</h2><button id="openAlerts" class="panel-link" type="button">View alerts</button></div>
+              <div id="dashboardAlertCenter" class="chart-placeholder">Loading alerts…</div>
             </section>
           </div>
 
@@ -767,6 +816,116 @@
 
         <section id="comingPage" class="app-page coming-page" aria-live="polite">
           <div class="coming-card"><div class="coming-mark">◈</div><span class="coming-chip">Coming Soon</span><h2 id="comingTitle">Feature</h2><p>This capability is not available in the current backend. IoT Hunter will show real data here when a supported API is available.</p></div>
+        </section>
+
+        <section id="historyPage" class="app-page" aria-label="Scan history">
+          <div class="section-heading"><div><h2>Scan history</h2><p>Persisted scan runs and outcomes from this installation</p></div><div class="inventory-actions"><select id="historyStatus" class="filter-select" aria-label="Filter scan status"><option value="">All statuses</option><option>queued</option><option>running</option><option>completed</option><option>partial</option><option>failed</option></select><button id="historyRefresh" class="secondary-button" type="button">Refresh</button></div></div>
+          <section class="card">
+            <div class="card-header"><div><h2>Scan trend · last 7 days</h2><p>Counts derived from persisted scan records</p></div></div>
+            <div id="historyTrend" class="trend-list" aria-live="polite">Loading scan trends…</div>
+          </section>
+          <section class="card">
+            <div class="table-wrap"><table class="management-table"><thead><tr><th>Started</th><th>Subnet</th><th>Status</th><th>Devices</th><th>Errors</th><th>Scan ID</th></tr></thead><tbody id="historyRows"><tr><td colspan="6">Loading scan history…</td></tr></tbody></table></div>
+            <div class="pagination"><span id="historyInfo">Loading…</span><div class="page-actions"><button id="historyPrev" type="button" aria-label="Previous history page">‹</button><span id="historyPageNumber">1</span><button id="historyNext" type="button" aria-label="Next history page">›</button></div></div>
+            <p id="historyMsg" class="management-message" aria-live="polite"></p>
+          </section>
+        </section>
+
+        <section id="alertsPage" class="app-page" aria-label="Alerts and Telegram integration">
+          <div class="section-heading"><div><h2>Alerts &amp; notifications</h2><p>Encrypted Telegram delivery configuration and scan-generated alert history</p></div></div>
+          <div class="management-stack">
+            <section class="card">
+              <div class="card-header"><div><h2>Telegram delivery</h2><p id="alertStatus">Checking alert configuration…</p></div><span id="alertStatusDot" class="status-dot unavailable"></span></div>
+              <p class="notice">Credentials are encrypted in SQLite using IOT_HUNTER_ENCRYPTION_KEY. That key is required and must be backed up separately. Bot tokens are never returned to the browser after saving.</p>
+              <div class="management-form">
+                <label class="toggle"><input id="telegramEnabled" type="checkbox"> Enable Telegram</label>
+                <div class="field"><label for="tgToken">Bot token <span class="muted">(enter to set or replace)</span></label><input id="tgToken" type="password" autocomplete="new-password"></div>
+                <div class="field"><label for="tgChat">Chat ID or channel</label><input id="tgChat" autocomplete="off"></div>
+                <button id="alertSave" class="secondary-button" type="button">Save Telegram</button>
+                <button id="alertTest" class="secondary-button" type="button">Send test</button>
+              </div>
+              <p id="alertMsg" class="management-message" aria-live="polite"></p>
+            </section>
+            <section class="card">
+              <div class="card-header"><div><h2>Recent alert events</h2><p>Events recorded from real scan results</p></div><button id="alertsRefresh" class="secondary-button" type="button">Refresh</button></div>
+              <div class="table-wrap"><table class="management-table"><thead><tr><th>Time</th><th>Event</th><th>Details</th></tr></thead><tbody id="alertRows"><tr><td colspan="3">Loading alerts…</td></tr></tbody></table></div>
+              <p id="alertsMsg" class="management-message" aria-live="polite"></p>
+            </section>
+          </div>
+        </section>
+
+        <section id="webhooksPage" class="app-page" aria-label="Webhook integration">
+          <div class="section-heading"><div><h2>Webhooks</h2><p>Signed event notifications to a verified public HTTPS destination</p></div></div>
+          <section class="card">
+            <div class="card-header"><div><h2>Webhook destination</h2><p id="webhookStatus">Checking webhook configuration…</p></div></div>
+            <p class="notice">HTTPS on port 443 only. Redirects are disabled, DNS results must be public, and delivery pins TLS to the resolved address. The signing secret appears once after first configuration. Do not use a URL containing credentials.</p>
+            <div class="management-form">
+              <label class="toggle"><input id="webhookEnabled" type="checkbox"> Enable webhook</label>
+              <div class="field"><label for="webhookUrl">HTTPS endpoint</label><input id="webhookUrl" type="url" autocomplete="off" placeholder="https://hooks.example.com/iot-hunter"></div>
+              <button id="webhookSave" class="secondary-button" type="button">Save webhook</button>
+              <button id="webhookTest" class="secondary-button" type="button">Send test</button>
+            </div>
+            <p id="webhookMsg" class="management-message" aria-live="polite"></p>
+            <div id="webhookSecretBox" class="secret-once"><strong>Copy this signing secret now; it cannot be retrieved again.</strong><p><code id="webhookSecret"></code></p></div>
+          </section>
+        </section>
+
+        <section id="teamPage" class="app-page" aria-label="Team and access management">
+          <div class="section-heading"><div><h2>Team &amp; access</h2><p>Create named operator and viewer accounts with revocable API keys</p></div></div>
+          <section class="card">
+            <div class="card-header"><div><h2>Add team member</h2><p>The bootstrap administrator remains managed by the deployment secret</p></div></div>
+            <div class="management-form">
+              <div class="field"><label for="teamUsername">Username</label><input id="teamUsername" autocomplete="off" maxlength="64"></div>
+              <div class="field"><label for="teamRole">Role</label><select id="teamRole" class="filter-select"><option value="viewer">Viewer</option><option value="operator">Operator</option></select></div>
+              <button id="teamAdd" class="secondary-button" type="button">Create member</button>
+            </div>
+            <p id="teamMsg" class="management-message" aria-live="polite"></p>
+            <div id="teamSecretBox" class="secret-once"><strong>Copy this one-time API key now; it cannot be retrieved again.</strong><p><code id="teamSecret"></code></p></div>
+          </section>
+          <section class="card">
+            <div class="card-header"><div><h2>Members</h2><button id="teamRefresh" class="secondary-button" type="button">Refresh</button></div></div>
+            <div class="table-wrap"><table class="management-table"><thead><tr><th>Username</th><th>Role</th><th>Active keys</th><th>Status</th><th>Action</th></tr></thead><tbody id="teamRows"><tr><td colspan="5">Loading members…</td></tr></tbody></table></div>
+          </section>
+        </section>
+
+        <section id="apiKeysPage" class="app-page" aria-label="API key management">
+          <div class="section-heading"><div><h2>API keys</h2><p>Role-bound credentials are hashed at rest and shown only once</p></div></div>
+          <section class="card">
+            <div class="card-header"><div><h2>Create a key</h2><p>Choose an active team member</p></div></div>
+            <div class="management-form">
+              <div class="field"><label for="keyUser">Team member</label><select id="keyUser" class="filter-select"></select></div>
+              <div class="field"><label for="keyName">Key name</label><input id="keyName" maxlength="80"></div>
+              <button id="keyCreate" class="secondary-button" type="button">Create key</button>
+            </div>
+            <p id="keyMsg" class="management-message" aria-live="polite"></p>
+            <div id="keySecretBox" class="secret-once"><strong>Copy this API key now; it cannot be retrieved again.</strong><p><code id="keySecret"></code></p></div>
+          </section>
+          <section class="card">
+            <div class="card-header"><div><h2>Issued keys</h2><button id="keyRefresh" class="secondary-button" type="button">Refresh</button></div></div>
+            <div class="table-wrap"><table class="management-table"><thead><tr><th>Name</th><th>Member</th><th>Prefix</th><th>Created</th><th>Last used</th><th>Status</th><th>Action</th></tr></thead><tbody id="keyRows"><tr><td colspan="7">Loading API keys…</td></tr></tbody></table></div>
+          </section>
+        </section>
+
+        <section id="auditPage" class="app-page" aria-label="Audit log">
+          <div class="section-heading"><div><h2>Audit logs</h2><p>Redacted management actions and API outcomes</p></div><button id="auditRefresh" class="secondary-button" type="button">Refresh</button></div>
+          <section class="card">
+            <div class="table-wrap"><table class="management-table"><thead><tr><th>Time</th><th>Actor</th><th>Role</th><th>Action</th><th>Resource</th><th>Status</th><th>Client</th></tr></thead><tbody id="auditRows"><tr><td colspan="7">Loading audit history…</td></tr></tbody></table></div>
+            <p id="auditMsg" class="management-message" aria-live="polite"></p>
+          </section>
+        </section>
+
+        <section id="settingsPage" class="app-page" aria-label="Application settings">
+          <div class="section-heading"><div><h2>Application settings</h2><p>Persistent scan defaults and dashboard behavior</p></div></div>
+          <section class="card">
+            <div class="settings-grid">
+              <div class="field"><label for="settingTimeout">Default scan timeout (seconds)</label><input id="settingTimeout" type="number" min=".5" max="5" step=".1"></div>
+              <div class="field"><label for="settingPorts">Default ports (comma-separated allow-list)</label><input id="settingPorts" inputmode="numeric"></div>
+              <div class="field"><label for="settingRefresh">Auto-refresh interval (seconds; 0 disables)</label><input id="settingRefresh" type="number" min="0" max="300" step="1"></div>
+              <div class="field"><label for="settingHistory">History page size</label><input id="settingHistory" type="number" min="10" max="100" step="1"></div>
+            </div>
+            <div class="profile-actions"><button id="settingsSave" type="button">Save settings</button></div>
+            <p id="settingsMsg" class="management-message" aria-live="polite"></p>
+          </section>
         </section>
 
         <section id="aboutPage" class="app-page about-page" aria-label="About IoT Hunter">
@@ -840,7 +999,7 @@
               <ul class="about-list">
                 <li>Inventory and risk summaries are based on data returned by the current backend.</li>
                 <li>Risk is a heuristic view; CVE references should be confirmed against the device and software actually present.</li>
-                <li>Historical dashboard trends, alert history, and Telegram message delivery are not currently provided by the backend.</li>
+                <li>Scan history and alerts are persisted locally. Telegram and signed webhook delivery require optional encrypted credentials.</li>
                 <li>TLS hygiene checks are documented as planned work, not an available feature.</li>
               </ul>
             </section>
@@ -853,6 +1012,32 @@
                 <a href="https://github.com/mrcyberharsh/iot-hunter/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
                 <a href="https://github.com/mrcyberharsh/iot-hunter/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
               </nav>
+            </section>
+          </div>
+        </section>
+
+        <section id="profilePage" class="app-page" aria-label="Administrator profile">
+          <div class="section-heading">
+            <div><h2>Profile</h2><p>Local administrator account and current browser session</p></div>
+          </div>
+          <div class="profile-layout">
+            <section class="profile-card card">
+              <div class="profile-identity">
+                <span class="profile-avatar large" id="profileAvatarLarge" aria-hidden="true">LA</span>
+                <div><strong id="profileAccountName">Local admin</strong><span id="profileAccountRole">Administrator account</span></div>
+              </div>
+              <p class="profile-note">The bootstrap administrator signs in with the deployment secret. Named team members use their role-bound API keys with supported API clients.</p>
+            </section>
+            <section class="profile-card card">
+              <h3>Account and session</h3>
+              <dl class="profile-details">
+                <div><dt>Account type</dt><dd id="profileAccountType">Local administrator</dd></div>
+                <div><dt>Session status</dt><dd id="profileSessionStatus">Checking this browser session…</dd></div>
+                <div><dt>Authentication</dt><dd>Bearer token · current browser session</dd></div>
+                <div><dt>Credential handling</dt><dd>Secret and token values are never displayed here</dd></div>
+              </dl>
+              <p class="profile-note">Signing out clears the authenticated browser session. It does not change the configured administrator secret or revoke issued API keys.</p>
+              <div class="profile-actions"><button id="profileLogout" type="button">Sign out</button></div>
             </section>
           </div>
         </section>
@@ -990,17 +1175,6 @@
         </div>
 
         <div class="bottom-grid">
-          <section class="card" id="integrations">
-            <div class="card-header"><div><h2>Alert integrations</h2><p>Telegram runtime configuration</p></div></div>
-            <div class="alert-status"><span class="status-dot unavailable"></span><span id="alertStatus" aria-live="polite">Telegram delivery unavailable</span></div>
-            <p class="notice">Telegram delivery is not implemented by this backend. Applying settings only stores runtime configuration; it does not send notifications. Never paste bot or SMTP passwords into a shared dashboard.</p>
-            <div class="form-stack">
-              <div class="field"><label for="tgToken">Telegram bot token</label><input id="tgToken" type="password" autocomplete="off"></div>
-              <div class="field"><label for="tgChat">Telegram chat ID</label><input id="tgChat"></div>
-              <div><button id="alertSave" class="secondary-button" type="button">Apply runtime config</button></div>
-            </div>
-            <p id="alertMsg" class="message"></p>
-          </section>
           <section class="card" id="scheduled">
             <div class="card-header"><div><h2>Scheduled scans</h2><p>Cron-based local operations</p></div></div>
             <div class="form-stack">
@@ -1046,6 +1220,7 @@ const TERMINAL = ['completed','partial','failed','cancelled','canceled','error']
 let currentJob = null, devices = [], sortKey = 'ip', sortDir = 1, loginPromise = null, pollTimer = null;
 let sessionRevision = 0;
 let currentPage = 1, pageSize = 10, topologyZoom = 1;
+let historyPageSize = 25, autoRefreshTimer = null, defaultScanTimeout = 3;
 
 /* ---------- helpers ---------- */
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1061,6 +1236,7 @@ function toast(msg, type = 'info') {
 function errText(j, fallback) {
   if (typeof j.detail === 'string') return j.detail;
   if (Array.isArray(j.detail)) return j.detail.map(e => e.msg || JSON.stringify(e)).join('; ');
+  if (j.detail && typeof j.detail === 'object' && typeof j.detail.message === 'string') return j.detail.message;
   return fallback;
 }
 
@@ -1089,6 +1265,9 @@ async function login() {
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d.access_token) throw Error(errText(d, 'Authentication failed'));
   sessionStorage.setItem('iotHunterToken', d.access_token);
+  sessionStorage.setItem('iotHunterUsername', d.username || 'local-admin');
+  sessionStorage.setItem('iotHunterRole', d.role || 'admin');
+  updateProfileIdentity();
   return d.access_token;
 }
 
@@ -1173,6 +1352,31 @@ function riskLevel(d) {
 }
 const ipNum = ip => (ip || '').split('.').reduce((n, o) => n * 256 + (+o || 0), 0);
 
+async function loadDashboardActivity() {
+  const [scansResult, alertsResult] = await Promise.allSettled([
+    api('/api/scans?limit=5'),
+    api('/api/alerts?limit=5')
+  ]);
+  if (scansResult.status === 'fulfilled') {
+    const scans = scansResult.value.items;
+    $('dashboardScanActivity').innerHTML = scans.length ? scans.map(scan => `
+      <div class="activity-row"><span class="status-pill ${scheduleStatusClass(scan.status)}">${esc(scan.status)}</span>
+      <span class="mono">${esc(scan.subnet)}</span><span>${esc(displayTime(scan.created_at))}</span></div>`).join('')
+      : 'No scan history is available yet.';
+  } else {
+    $('dashboardScanActivity').textContent = scansResult.reason.message;
+  }
+  if (alertsResult.status === 'fulfilled') {
+    const alerts = alertsResult.value.items;
+    $('dashboardAlertCenter').innerHTML = alerts.length ? alerts.map(alert => `
+      <div class="activity-row"><strong>${esc(alert.kind || 'event')}</strong>
+      <span>${esc(alert.message || '')}</span><span>${esc(displayTime(alert.created_at))}</span></div>`).join('')
+      : 'No alert events have been recorded.';
+  } else {
+    $('dashboardAlertCenter').textContent = alertsResult.reason.message;
+  }
+}
+
 function renderDashboard(state = 'ready') {
   const metricIds = ['dashTotal', 'dashOnline', 'dashCves', 'dashHigh', 'dashVendors'];
   if (state !== 'ready') {
@@ -1186,6 +1390,8 @@ function renderDashboard(state = 'ready') {
     $('typeDonut').style.background = '#1b222a';
     $('recentAssetCount').textContent = '';
     $('recentAssetsBody').innerHTML = `<tr class="error-row"><td colspan="8">${esc(message)}</td></tr>`;
+    $('dashboardScanActivity').textContent = message;
+    $('dashboardAlertCenter').textContent = message;
     return;
   }
 
@@ -1323,6 +1529,7 @@ async function loadDevices() {
     render();
     renderRisk();
     renderTopology();
+    loadDashboardActivity();
   } catch (e) {
     renderDashboard('error');
     $('devices').innerHTML = `<tr class="error-row"><td colspan="8">${esc(e.message)}</td></tr>`;
@@ -1507,9 +1714,12 @@ $('topologyZoomIn').onclick = () => { topologyZoom = Math.min(1.8, topologyZoom 
 $('topologyZoomOut').onclick = () => { topologyZoom = Math.max(.7, topologyZoom - .15); $('topologyCanvas').style.transform = `scale(${topologyZoom})`; };
 $('topologyZoomReset').onclick = () => { topologyZoom = 1; $('topologyCanvas').style.transform = 'scale(1)'; };
 $('refreshBtn').onclick = () => { loadDevices(); loadSchedules(); };
-$('refreshTop').onclick = () => { loadDevices(); loadSchedules(); };
+$('refreshTop').onclick = () => { loadDevices(); loadSchedules(); loadDashboardActivity(); };
 $('exportReport').onclick = () => $('exportCsv').click();
 $('openScan').onclick = () => showAppPage('scan');
+$('openHistory').onclick = () => showAppPage('history');
+$('openAlerts').onclick = () => showAppPage('alerts');
+$('notificationsBtn').onclick = () => showAppPage('alerts');
 $('viewAllAssets').onclick = () => showAppPage('assets');
 $('recentSearch').oninput = () => renderDashboard();
 $('recentStatus').onchange = () => renderDashboard();
@@ -1565,7 +1775,7 @@ $('scanBtn').onclick = async () => {
     const subnet = validateSubnets($('subnet').value);
     const ports = parsePorts($('ports').value);
     $('scanBtn').disabled = true;
-    const j = await api('/api/scan', {method:'POST', body: JSON.stringify({subnet, ports, timeout:3, authorized:true})});
+    const j = await api('/api/scan', {method:'POST', body: JSON.stringify({subnet, ports, timeout:defaultScanTimeout, authorized:true})});
     if (pollTimer) clearTimeout(pollTimer);
     pollTimer = null;
     currentJob = j.id;
@@ -1605,17 +1815,304 @@ async function poll() {
   }
 }
 
-/* ---------- alerts ---------- */
+/* ---------- management APIs ---------- */
+let historyOffset = 0;
+
+function displayTime(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
+}
+
+async function loadHistory() {
+  $('historyRows').innerHTML = '<tr><td colspan="6">Loading scan history…</td></tr>';
+  loadScanTrends();
+  try {
+    const status = $('historyStatus').value;
+    const query = new URLSearchParams({limit: String(historyPageSize), offset: String(historyOffset)});
+    if (status) query.set('status', status);
+    const data = await api('/api/scans?' + query.toString());
+    $('historyRows').innerHTML = data.items.length ? data.items.map(item => `
+      <tr><td>${esc(displayTime(item.created_at))}</td><td class="mono">${esc(item.subnet)}</td>
+      <td><span class="status-pill ${scheduleStatusClass(item.status)}">${esc(item.status)}</span></td>
+      <td>${esc(item.device_count)}</td><td>${esc(item.error_count)}</td><td class="mono">${esc(item.id)}</td></tr>`).join('')
+      : '<tr><td colspan="6">No scan history is available for this filter.</td></tr>';
+    const start = data.total ? data.offset + 1 : 0;
+    const end = Math.min(data.offset + data.limit, data.total);
+    $('historyInfo').textContent = `${start}–${end} of ${data.total} scans`;
+    $('historyPageNumber').textContent = String(Math.floor(data.offset / data.limit) + 1);
+    $('historyPrev').disabled = data.offset === 0;
+    $('historyNext').disabled = end >= data.total;
+    $('historyMsg').textContent = '';
+  } catch (e) {
+    $('historyRows').innerHTML = `<tr class="error-row"><td colspan="6">${esc(e.message)}</td></tr>`;
+    $('historyMsg').textContent = e.message;
+  }
+}
+
+async function loadScanTrends() {
+  try {
+    const data = await api('/api/scans/trends?days=7');
+    const maximum = Math.max(1, ...data.items.map(day => day.total));
+    $('historyTrend').innerHTML = data.items.map(day => `
+      <div class="trend-row"><span>${esc(day.date)}</span><div class="trend-track"><div class="trend-fill" style="width:${Math.round(day.total * 100 / maximum)}%"></div></div>
+      <span class="trend-counts">${esc(day.total)} run(s) · ${esc(day.failed)} failed</span></div>`).join('');
+  } catch (e) {
+    $('historyTrend').textContent = e.message;
+  }
+}
+
+async function loadAlerts() {
+  $('alertRows').innerHTML = '<tr><td colspan="3">Loading alerts…</td></tr>';
+  try {
+    const [statusResult, eventsResult] = await Promise.allSettled([
+      api('/api/alerts/config'),
+      api('/api/alerts?limit=50')
+    ]);
+    if (statusResult.status === 'fulfilled') {
+      const status = statusResult.value;
+      $('telegramEnabled').checked = Boolean(status.telegram_enabled);
+      $('alertStatus').textContent = status.telegram_configured
+        ? (status.telegram_enabled ? 'Telegram delivery enabled' : 'Telegram configured but disabled')
+        : 'Telegram not configured';
+      $('alertStatusDot').classList.toggle('unavailable', !status.telegram_enabled);
+    } else {
+      $('alertStatus').textContent = statusResult.reason.message;
+      $('alertStatusDot').classList.add('unavailable');
+    }
+    if (eventsResult.status === 'rejected') throw eventsResult.reason;
+    const events = eventsResult.value;
+    $('alertRows').innerHTML = events.items.length ? events.items.map(event => `
+      <tr><td>${esc(displayTime(event.created_at))}</td><td>${esc(event.kind || 'event')}</td>
+      <td>${esc(event.message || '')}</td></tr>`).join('')
+      : '<tr><td colspan="3">No alert events have been recorded.</td></tr>';
+    $('alertsMsg').textContent = '';
+  } catch (e) {
+    $('alertStatus').textContent = 'Alert configuration unavailable';
+    $('alertStatusDot').classList.add('unavailable');
+    $('alertRows').innerHTML = `<tr class="error-row"><td colspan="3">${esc(e.message)}</td></tr>`;
+    $('alertsMsg').textContent = e.message;
+  }
+}
+
+async function loadWebhookStatus() {
+  try {
+    const status = await api('/api/alerts/config');
+    $('webhookEnabled').checked = Boolean(status.webhook_enabled);
+    $('webhookStatus').textContent = status.webhook_configured
+      ? (status.webhook_enabled ? 'Webhook delivery enabled' : 'Webhook configured but disabled')
+      : 'Webhook not configured';
+  } catch (e) {
+    $('webhookStatus').textContent = e.message;
+  }
+}
+
+async function loadTeam() {
+  $('teamRows').innerHTML = '<tr><td colspan="5">Loading members…</td></tr>';
+  $('keyUser').innerHTML = '<option value="">Loading…</option>';
+  try {
+    const members = await api('/api/team/users');
+    const active = members.filter(member => !member.disabled_at);
+    $('teamRows').innerHTML = members.length ? members.map(member => `
+      <tr><td>${esc(member.username)}</td><td><select class="filter-select" data-team-role="${esc(member.id)}"${member.id === 'local-admin' || member.disabled_at ? ' disabled' : ''}>
+        <option value="viewer"${member.role === 'viewer' ? ' selected' : ''}>Viewer</option>
+        <option value="operator"${member.role === 'operator' ? ' selected' : ''}>Operator</option></select></td>
+      <td>${esc(member.active_keys)}</td><td>${member.disabled_at ? 'Disabled' : 'Active'}</td>
+      <td>${member.id === 'local-admin' ? 'Bootstrap admin' : `<button class="secondary-button compact-action" type="button" data-team-toggle="${esc(member.id)}" data-team-disabled="${member.disabled_at ? 'true' : 'false'}">${member.disabled_at ? 'Enable' : 'Disable'}</button>`}</td></tr>`).join('')
+      : '<tr><td colspan="5">No team members configured.</td></tr>';
+    $('keyUser').innerHTML = active.map(member =>
+      `<option value="${esc(member.id)}">${esc(member.username)} · ${esc(member.role)}</option>`
+    ).join('') || '<option value="">Add an active team member first</option>';
+
+    document.querySelectorAll('[data-team-role]').forEach(select => {
+      select.onchange = async () => {
+        try {
+          const member = members.find(item => item.id === select.dataset.teamRole);
+          await api('/api/team/users/' + encodeURIComponent(select.dataset.teamRole), {
+            method: 'PATCH',
+            body: JSON.stringify({role: select.value, disabled: false})
+          });
+          toast(`Updated ${member?.username || 'member'} role`, 'ok');
+          await loadTeam();
+        } catch (e) { $('teamMsg').textContent = e.message; }
+      };
+    });
+    document.querySelectorAll('[data-team-toggle]').forEach(button => {
+      button.onclick = async () => {
+        const member = members.find(item => item.id === button.dataset.teamToggle);
+        const disabled = button.dataset.teamDisabled !== 'true';
+        try {
+          await api('/api/team/users/' + encodeURIComponent(button.dataset.teamToggle), {
+            method: 'PATCH',
+            body: JSON.stringify({role: member.role, disabled})
+          });
+          await loadTeam();
+        } catch (e) { $('teamMsg').textContent = e.message; }
+      };
+    });
+    $('teamMsg').textContent = '';
+  } catch (e) {
+    $('teamRows').innerHTML = `<tr class="error-row"><td colspan="5">${esc(e.message)}</td></tr>`;
+    $('teamMsg').textContent = e.message;
+  }
+}
+
+async function loadApiKeys() {
+  $('keyRows').innerHTML = '<tr><td colspan="7">Loading API keys…</td></tr>';
+  try {
+    const keys = await api('/api/api-keys');
+    $('keyRows').innerHTML = keys.length ? keys.map(key => `
+      <tr><td>${esc(key.name)}</td><td>${esc(key.username)}</td><td class="mono">${esc(key.key_prefix)}</td>
+      <td>${esc(displayTime(key.created_at))}</td><td>${esc(displayTime(key.last_used_at))}</td>
+      <td>${key.revoked_at ? 'Revoked' : 'Active'}</td><td>${key.revoked_at ? '—' : `<button class="secondary-button compact-action" type="button" data-key-revoke="${esc(key.id)}">Revoke</button>`}</td></tr>`).join('')
+      : '<tr><td colspan="7">No API keys have been issued.</td></tr>';
+    document.querySelectorAll('[data-key-revoke]').forEach(button => {
+      button.onclick = async () => {
+        if (!confirm('Revoke this API key? Existing sessions created from it will also be invalidated.')) return;
+        try {
+          await api('/api/api-keys/' + encodeURIComponent(button.dataset.keyRevoke), {method:'DELETE'});
+          await loadApiKeys();
+          await loadTeam();
+        } catch (e) { $('keyMsg').textContent = e.message; }
+      };
+    });
+    $('keyMsg').textContent = '';
+  } catch (e) {
+    $('keyRows').innerHTML = `<tr class="error-row"><td colspan="7">${esc(e.message)}</td></tr>`;
+    $('keyMsg').textContent = e.message;
+  }
+}
+
+async function loadAuditLog() {
+  $('auditRows').innerHTML = '<tr><td colspan="7">Loading audit history…</td></tr>';
+  try {
+    const data = await api('/api/audit-log?limit=100');
+    $('auditRows').innerHTML = data.items.length ? data.items.map(event => `
+      <tr><td>${esc(displayTime(event.occurred_at))}</td><td>${esc(event.actor)}</td><td>${esc(event.role || '—')}</td>
+      <td>${esc(event.action)}</td><td>${esc(event.resource)}</td><td>${esc(event.status_code)}</td><td>${esc(event.client_ip || '—')}</td></tr>`).join('')
+      : '<tr><td colspan="7">No audit events have been recorded.</td></tr>';
+    $('auditMsg').textContent = `${data.total} total event(s); latest 100 shown.`;
+  } catch (e) {
+    $('auditRows').innerHTML = `<tr class="error-row"><td colspan="7">${esc(e.message)}</td></tr>`;
+    $('auditMsg').textContent = e.message;
+  }
+}
+
+async function loadSettings() {
+  try {
+    const settings = await api('/api/settings');
+    $('settingTimeout').value = settings.default_scan_timeout;
+    $('settingPorts').value = settings.default_scan_ports.join(',');
+    $('settingRefresh').value = settings.auto_refresh_seconds;
+    $('settingHistory').value = settings.history_page_size;
+    $('ports').value = settings.default_scan_ports.join(',');
+    defaultScanTimeout = settings.default_scan_timeout;
+    historyPageSize = settings.history_page_size;
+    configureAutoRefresh(settings.auto_refresh_seconds);
+    $('settingsMsg').textContent = '';
+  } catch (e) { $('settingsMsg').textContent = e.message; }
+}
+
+$('historyRefresh').onclick = () => loadHistory();
+$('historyStatus').onchange = () => { historyOffset = 0; loadHistory(); };
+$('historyPrev').onclick = () => { historyOffset = Math.max(0, historyOffset - historyPageSize); loadHistory(); };
+$('historyNext').onclick = () => { historyOffset += historyPageSize; loadHistory(); };
+$('alertsRefresh').onclick = () => loadAlerts();
 $('alertSave').onclick = async () => {
   try {
+    const enabled = $('telegramEnabled').checked;
     const token = $('tgToken').value.trim(), chat = $('tgChat').value.trim();
-    if ((token && !chat) || (!token && chat)) throw Error('Provide both bot token and chat ID (or neither to disable).');
-    if (chat && !/^-?\d+$|^@\w{5,}$/.test(chat)) throw Error('Chat ID must be numeric or @channelname.');
-    await api('/api/alerts/config', {method:'POST', body: JSON.stringify({telegram_enabled: !!(token && chat), telegram_bot_token: token, telegram_chat_id: chat})});
+    if (enabled && ((token && !chat) || (!token && chat))) {
+      throw Error('Enter both the bot token and chat ID when enabling Telegram.');
+    }
+    const result = await api('/api/alerts/config', {
+      method:'POST',
+      body: JSON.stringify({telegram_enabled: enabled, telegram_bot_token: token, telegram_chat_id: chat})
+    });
     $('tgToken').value = '';
-    $('alertMsg').textContent = 'Runtime config accepted for this process only. Telegram messages are not sent by this backend.';
-    $('alertStatus').textContent = 'Delivery unavailable · runtime config only';
+    $('tgChat').value = '';
+    $('alertMsg').textContent = result.telegram_enabled ? 'Telegram configuration saved encrypted.' : 'Telegram configuration removed.';
+    await loadAlerts();
   } catch (e) { $('alertMsg').textContent = e.message; }
+};
+$('alertTest').onclick = async () => {
+  try {
+    const result = await api('/api/alerts/test', {method:'POST', body:'{}'});
+    $('alertMsg').textContent = `Test delivered to: ${result.sent.join(', ')}.`;
+  } catch (e) { $('alertMsg').textContent = e.message; }
+};
+$('webhookSave').onclick = async () => {
+  try {
+    const enabled = $('webhookEnabled').checked;
+    const result = await api('/api/alerts/config', {
+      method:'POST',
+      body: JSON.stringify({webhook_enabled: enabled, webhook_url: $('webhookUrl').value.trim()})
+    });
+    $('webhookUrl').value = '';
+    if (result.webhook_signing_secret) {
+      $('webhookSecret').textContent = result.webhook_signing_secret;
+      $('webhookSecretBox').classList.add('visible');
+    } else {
+      $('webhookSecretBox').classList.remove('visible');
+      $('webhookSecret').textContent = '';
+    }
+    $('webhookMsg').textContent = enabled ? 'Webhook configuration saved encrypted.' : 'Webhook configuration removed.';
+    await loadWebhookStatus();
+  } catch (e) { $('webhookMsg').textContent = e.message; }
+};
+$('webhookTest').onclick = async () => {
+  try {
+    const result = await api('/api/alerts/test?channel=webhook', {method:'POST', body:'{}'});
+    $('webhookMsg').textContent = `Test delivered to: ${result.sent.join(', ')}.`;
+  } catch (e) { $('webhookMsg').textContent = e.message; }
+};
+$('teamAdd').onclick = async () => {
+  try {
+    const result = await api('/api/team/users', {
+      method:'POST',
+      body: JSON.stringify({username: $('teamUsername').value.trim(), role: $('teamRole').value})
+    });
+    $('teamSecret').textContent = result.initial_api_key.api_key;
+    $('teamSecretBox').classList.add('visible');
+    $('teamUsername').value = '';
+    $('teamMsg').textContent = 'Member created. The initial API key is shown once below.';
+    await loadTeam();
+  } catch (e) { $('teamMsg').textContent = e.message; }
+};
+$('teamRefresh').onclick = () => loadTeam();
+$('keyCreate').onclick = async () => {
+  try {
+    const result = await api('/api/api-keys', {
+      method:'POST',
+      body: JSON.stringify({user_id: $('keyUser').value, name: $('keyName').value.trim()})
+    });
+    $('keySecret').textContent = result.api_key;
+    $('keySecretBox').classList.add('visible');
+    $('keyName').value = '';
+    $('keyMsg').textContent = 'Key created. Copy it now; it cannot be retrieved again.';
+    await loadApiKeys();
+  } catch (e) { $('keyMsg').textContent = e.message; }
+};
+$('keyRefresh').onclick = () => loadApiKeys();
+$('auditRefresh').onclick = () => loadAuditLog();
+$('settingsSave').onclick = async () => {
+  try {
+    const ports = $('settingPorts').value.split(',').map(value => Number(value.trim()));
+    const result = await api('/api/settings', {
+      method:'PUT',
+      body: JSON.stringify({
+        default_scan_timeout: Number($('settingTimeout').value),
+        default_scan_ports: ports,
+        auto_refresh_seconds: Number($('settingRefresh').value),
+        history_page_size: Number($('settingHistory').value)
+      })
+    });
+    $('settingsMsg').textContent = 'Settings saved.';
+    $('ports').value = result.default_scan_ports.join(',');
+    defaultScanTimeout = result.default_scan_timeout;
+    historyPageSize = result.history_page_size;
+    configureAutoRefresh(result.auto_refresh_seconds);
+  } catch (e) { $('settingsMsg').textContent = e.message; }
 };
 
 /* ---------- schedules ---------- */
@@ -1682,6 +2179,9 @@ $('scheduleAdd').onclick = async () => {
 function clearSessionState(preserveScan = false, invalidateRequests = false) {
   if (invalidateRequests) sessionRevision++;
   sessionStorage.removeItem('iotHunterToken');
+  sessionStorage.removeItem('iotHunterUsername');
+  sessionStorage.removeItem('iotHunterRole');
+  updateProfileIdentity();
   if (!preserveScan) {
     currentJob = null;
     if (pollTimer) clearTimeout(pollTimer);
@@ -1713,25 +2213,92 @@ function clearSessionState(preserveScan = false, invalidateRequests = false) {
   $('healthRing').style.setProperty('--online-pct', '0%');
   $('schedules').innerHTML = '<li class="schedule-state">Sign in to load scheduled scans.</li>';
   $('schedMsg').textContent = '';
-  $('alertStatus').textContent = 'Telegram delivery unavailable';
+  $('alertStatus').textContent = 'Telegram not configured';
+  $('alertStatusDot').classList.add('unavailable');
   $('alertMsg').textContent = '';
   $('tgToken').value = '';
   $('tgChat').value = '';
+  $('telegramEnabled').checked = false;
+  $('webhookEnabled').checked = false;
+  $('webhookStatus').textContent = 'Sign in to load webhook configuration.';
+  $('webhookUrl').value = '';
+  $('webhookMsg').textContent = '';
+  $('webhookSecretBox').classList.remove('visible');
+  $('webhookSecret').textContent = '';
+  $('teamSecretBox').classList.remove('visible');
+  $('teamSecret').textContent = '';
+  $('keySecretBox').classList.remove('visible');
+  $('keySecret').textContent = '';
+  $('historyRows').innerHTML = '<tr><td colspan="6">Sign in to load scan history.</td></tr>';
+  $('historyInfo').textContent = 'Sign in required';
+  $('alertRows').innerHTML = '<tr><td colspan="3">Sign in to load alerts.</td></tr>';
+  $('teamRows').innerHTML = '<tr><td colspan="5">Sign in to load members.</td></tr>';
+  $('keyRows').innerHTML = '<tr><td colspan="7">Sign in to load API keys.</td></tr>';
+  $('auditRows').innerHTML = '<tr><td colspan="7">Sign in to load audit history.</td></tr>';
+  $('teamMsg').textContent = '';
+  $('keyMsg').textContent = '';
+  $('historyMsg').textContent = '';
+  $('alertsMsg').textContent = '';
+  $('auditMsg').textContent = '';
+  $('settingsMsg').textContent = '';
   $('lastUpdated').textContent = 'Not loaded';
   renderDashboard('signed-out');
   closeDevice();
 }
 
-$('logoutBtn').onclick = () => {
+function signOut() {
   clearSessionState(false, true);
   toast('Logged out');
-};
+}
+
+$('logoutBtn').onclick = signOut;
+$('profileLogout').onclick = signOut;
+$('profileButton').onclick = () => showAppPage('profile');
+
+function renderProfile() {
+  updateProfileIdentity();
+  $('profileSessionStatus').textContent = sessionStorage.getItem('iotHunterToken')
+    ? 'Authenticated in this browser'
+    : 'Signed out';
+}
+
+function updateProfileIdentity() {
+  const username = sessionStorage.getItem('iotHunterUsername') || 'local-admin';
+  const role = sessionStorage.getItem('iotHunterRole') || 'admin';
+  const displayName = username === 'local-admin' ? 'Local admin' : username;
+  const displayRole = role[0].toUpperCase() + role.slice(1);
+  ['profileName', 'profileAccountName'].forEach(id => { if ($(id)) $(id).textContent = displayName; });
+  ['profileRole', 'profileAccountRole'].forEach(id => { if ($(id)) $(id).textContent = displayRole; });
+  $('profileAccountType').textContent = displayRole;
+  const initials = displayName.slice(0, 2).toUpperCase();
+  ['profileAvatar', 'profileAvatarLarge'].forEach(id => { if ($(id)) $(id).textContent = initials; });
+}
+
+function configureAutoRefresh(seconds) {
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+  autoRefreshTimer = null;
+  const interval = Number(seconds);
+  if (!Number.isFinite(interval) || interval <= 0) return;
+  autoRefreshTimer = setInterval(() => {
+    if ($('autoRefresh').checked && !document.hidden && sessionStorage.getItem('iotHunterToken')) {
+      loadDevices();
+    }
+  }, interval * 1000);
+}
 
 /* ---------- navigation and init ---------- */
 function showAppPage(page) {
   const targets = {
     dashboard: ['dashboardPage', 'Dashboard', 'Overview of your IoT attack surface'],
-    about: ['aboutPage', 'About IoT Hunter', 'MR CYBER PULSE · defensive IoT inventory']
+    about: ['aboutPage', 'About IoT Hunter', 'MR CYBER PULSE · defensive IoT inventory'],
+    profile: ['profilePage', 'Profile', 'Local administrator session'],
+    history: ['historyPage', 'Scan History', 'Persisted scan outcomes'],
+    alerts: ['alertsPage', 'Alerts & Notifications', 'Encrypted Telegram delivery and alert history'],
+    webhooks: ['webhooksPage', 'Webhooks', 'Signed notifications to public HTTPS destinations'],
+    team: ['teamPage', 'Team & Access', 'Named users with role-bound access'],
+    'api-keys': ['apiKeysPage', 'API Keys', 'One-time credentials with revocation'],
+    audit: ['auditPage', 'Audit Logs', 'Redacted management activity'],
+    settings: ['settingsPage', 'Settings', 'Persistent application defaults']
   };
   const legacyTargets = {
     assets: ['inventory', 'Asset Discovery', 'Current device inventory and exports'],
@@ -1741,7 +2308,6 @@ function showAppPage(page) {
     vulnerability: ['risk', 'Vulnerability Intelligence', 'Reported CVE references · no severity ranking in the current API'],
     schedules: ['scheduled', 'Scheduled Scans', 'Configured local scan schedules'],
     reports: ['inventory', 'Reports & Exports', 'Export current inventory using CSV or JSON'],
-    alerts: ['integrations', 'Alerts & Notifications', 'Telegram delivery unavailable · runtime config only'],
     scan: ['scan', 'Scan Center', 'Authorized private IPv4 networks only']
   };
   if (page !== 'coming') {
@@ -1766,6 +2332,14 @@ function showAppPage(page) {
   } else {
     destination = targets[page] || targets.dashboard;
     $(destination[0]).classList.add('active');
+    if (page === 'profile') renderProfile();
+    if (page === 'history') { historyOffset = 0; loadHistory(); }
+    if (page === 'alerts') loadAlerts();
+    if (page === 'webhooks') loadWebhookStatus();
+    if (page === 'team') loadTeam();
+    if (page === 'api-keys') { loadTeam(); loadApiKeys(); }
+    if (page === 'audit') loadAuditLog();
+    if (page === 'settings') loadSettings();
   }
   $('pageTitle').textContent = destination[1];
   $('pageSubtitle').textContent = destination[2];
@@ -1787,8 +2361,8 @@ document.querySelectorAll('.sidebar .nav a').forEach(a => a.onclick = event => {
   showAppPage(a.dataset.page || 'dashboard');
 });
 
-setInterval(() => { if ($('autoRefresh').checked && !document.hidden && sessionStorage.getItem('iotHunterToken')) loadDevices(); }, 10000);
-Promise.all([loadDevices(), loadSchedules()]);
+configureAutoRefresh(10);
+Promise.all([loadDevices(), loadSchedules(), loadSettings()]);
   </script>
 </body>
 </html>

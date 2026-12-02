@@ -1053,8 +1053,9 @@ def issue_api_token(
     key_record = None
     if not is_admin and x_api_key:
         # API keys use 256-bit random tokens, not human passwords.
+        # codeql[py/weak-sensitive-data-hashing]
         key_digest = hashlib.sha256(
-            x_api_key.encode("utf-8")  # lgtm [py/weak-sensitive-data-hashing]
+            x_api_key.encode("utf-8")
         ).hexdigest()
         with db() as conn:
             key_record = conn.execute(

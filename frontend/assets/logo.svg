@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="148" height="148">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0d1422"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="iotGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#e9d8ff"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="coloredOut"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Dark shield background -->
+  <rect x="0" y="0" width="200" height="200" rx="14" fill="url(#shieldGrad)"/>
+  <!-- Radar/wifi waves on top -->
+  <g fill="#22d3ee" opacity="0.4">
+    <path d="M100 60 Q80 50 70 65 Q90 75 100 85 Q70 95 80 105 Q90 115 100 125"/>
+    <path d="M100 60 Q120 50 130 65 Q110 75 100 85 Q130 95 120 105 Q110 115 100 125"/>
+  </g>
+  <!-- IoT text in bold -->
+  <text x="100" y="110" text-anchor="middle" font-family="Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="36" font-weight="800" fill="url(#iotGrad)">IoT</text>
+  <!-- IoT HUNTER text below -->
+  <text x="100" y="145" text-anchor="middle" font-family="Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="24" font-weight="700" fill="#f8fafc">IoT HUNTER</text>
+  <!-- MR CYBER PULSE small above -->
+  <text x="100" y="95" text-anchor="middle" font-family="Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" fill="#94a3b8">MR CYBER PULSE</text>
+</svg>

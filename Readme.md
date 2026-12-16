@@ -262,7 +262,7 @@ IP addresses, packet captures, or credentials in public issues.
 
 ## License and credits
 
-Created by **Harsh Saini · [MR CYBER PULSE](https://github.com/mrcyberharsh)**.
+Created by **Harsh Saini · [MR. CYBER PULSE](https://github.com/mrcyberharsh)**.
 IoT Hunter is dual-licensed under **AGPL-3.0** for open-source use and a
 commercial license for proprietary/SaaS use. See [`LICENSE`](LICENSE) and
 [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md) for details.

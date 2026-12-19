@@ -13,25 +13,18 @@ networks you own or are explicitly authorized to assess.
 [![License](https://img.shields.io/badge/License-AGPL--3.0-A855F7?style=flat-square&logo=gnu&logoColor=white)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/mrcyberharsh/iot-hunter?style=flat-square&logo=github&color=22D3EE)](https://github.com/mrcyberharsh/iot-hunter/stargazers)
 [![Open issues](https://img.shields.io/github/issues/mrcyberharsh/iot-hunter?style=flat-square&logo=github&color=A855F7)](https://github.com/mrcyberharsh/iot-hunter/issues)
-<a
-    href="https://opensourcesecurityindex.io/"
-    target="_blank"
-    rel="noopener"
->
-    <img
-        style="width: 282px; height: 56px"
-        src="https://opensourcesecurityindex.io/badge.svg"
-        alt="Open Source Security Index - Fastest Growing Open Source Security Projects"
-        width="282"
-        height="56"
-    />
+
+<a href="https://opensourcesecurityindex.io/" target="_blank" rel="noopener">
+  <img style="width: 282px; height: 56px" src="https://opensourcesecurityindex.io/badge.svg" alt="Open Source Security Index - Fastest Growing Open Source Security Projects" width="282" height="56" />
 </a>
-[Explore features](#-what-it-does) · [Run the dashboard](#-run-the-web-dashboard) · [Install](#-run-the-web-dashboard) · [Security](#-configuration-and-data-protection)
+
+[Features](#-what-it-does) · [Quick start](#-quick-start) · [Dashboard](#-run-the-web-dashboard) · [CLI](#-cli-and-desktop-modes) · [API](#api-reference) · [Security](#-configuration-and-data-protection) · [Contributing](#contributing)
 
 </div>
 
 ---
 
+> [!WARNING]
 > **Authorized use only.** IoT Hunter is a defensive auditing tool. Scan only
 > networks and devices you own or have explicit permission to assess. Findings
 > are indicators for investigation, not proof that a device is exploitable.
@@ -40,18 +33,55 @@ networks you own or are explicitly authorized to assess.
 
 | Capability | What you can review |
 |---|---|
-| **Asset discovery** | Live hosts on private IPv4 networks, with a maximum scan scope of `/24`. |
-| **Device fingerprinting** | Available MAC vendor, service, port, and banner information. |
-| **Vulnerability context** | CVE references associated with detected services and versions. |
-| **Network overview** | Device inventory and category-based topology view. Relationships are not inferred. |
-| **Risk intelligence** | Local heuristic risk indicators and device-level findings; these are not CVSS scores. |
-| **Change tracking** | New, missing, and changed devices across up to 50 local inventory snapshots. |
-| **Firmware review** | Bounded archive extraction and string analysis, with optional sandboxed external extractors. |
-| **Reporting** | PDF and JSON audit reports with common secret patterns redacted. Review reports before sharing. |
-| **Operations** | Scan history, persisted schedules, team roles, API keys, and redacted audit history. |
+| **Asset discovery** | Live hosts on private IPv4 networks, with a maximum scan scope of `/24` |
+| **Device fingerprinting** | Available MAC vendor, service, port, and banner information |
+| **Vulnerability context** | CVE references associated with detected services and versions |
+| **Network overview** | Device inventory and category-based topology view. Relationships are not inferred |
+| **Risk intelligence** | Local heuristic risk indicators and device-level findings; these are not CVSS scores |
+| **Change tracking** | New, missing, and changed devices across up to 50 local inventory snapshots |
+| **Firmware review** | Bounded archive extraction and string analysis, with optional sandboxed external extractors |
+| **Reporting** | PDF and JSON audit reports with common secret patterns redacted. Review reports before sharing |
+| **Operations** | Scan history, persisted schedules, team roles, API keys, and redacted audit history |
 
 The browser dashboard complements the existing CLI scanner and Tkinter interface;
 it does not replace the scanning engine.
+
+## ⚡ Quick start
+
+**Linux, one command:**
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/mrcyberharsh/iot-hunter/main/install.sh)
+```
+
+Then open **http://127.0.0.1:8080**
+
+> [!NOTE]
+> Read [`install.sh`](./install.sh) and inspect what it does before running it.
+> The installer does not invoke `sudo`, reveal the admin secret, or overwrite an
+> existing `.env`. It binds the dashboard to `127.0.0.1` and preserves `.env`,
+> `data/`, and `reports/` during uninstall.
+
+<details>
+<summary><strong>Installer options</strong></summary>
+
+```bash
+# Docker Compose
+bash <(curl -fsSL https://raw.githubusercontent.com/mrcyberharsh/iot-hunter/main/install.sh) --docker
+
+# Python virtual environment, custom location and port
+bash <(curl -fsSL https://raw.githubusercontent.com/mrcyberharsh/iot-hunter/main/install.sh) --venv --dir "$HOME/.local/share/iot-hunter" --port 8080
+
+# Optional systemd user service / uninstall
+bash <(curl -fsSL https://raw.githubusercontent.com/mrcyberharsh/iot-hunter/main/install.sh) --venv --service
+bash <(curl -fsSL https://raw.githubusercontent.com/mrcyberharsh/iot-hunter/main/install.sh) --uninstall
+```
+
+The service option requires an active user systemd manager. On Ubuntu 24.04+
+with missing dependencies, the installer prints the required `apt` command for
+you to run.
+
+</details>
 
 ## ◈ Run the web dashboard
 
@@ -79,38 +109,10 @@ PYTHONPATH=backend python3 -m uvicorn webapp:app \
   --app-dir backend --host 127.0.0.1 --port 8080
 ```
 
-The dashboard binds to localhost in this example. Do not expose it directly to
-the public internet; use a TLS reverse proxy and hardened access controls if
-remote access is required.
-
-### One-command Linux installer
-
-Read [`install.sh`](./install.sh) and inspect what it does before running it.
-The installer does not invoke `sudo`, reveal the admin secret, or overwrite an
-existing `.env`. It binds the dashboard to `127.0.0.1` and preserves `.env`,
-`data/`, and `reports/` during uninstall.
-
-```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/mrcyberharsh/iot-hunter/main/install.sh)
-```
-
-Choose a mode or customize the install:
-
-```bash
-# Docker Compose
-bash <(curl -fsSL https://raw.githubusercontent.com/mrcyberharsh/iot-hunter/main/install.sh) --docker
-
-# Python virtual environment, custom location and port
-bash <(curl -fsSL https://raw.githubusercontent.com/mrcyberharsh/iot-hunter/main/install.sh) --venv --dir "$HOME/.local/share/iot-hunter" --port 8080
-
-# Optional systemd user service / uninstall
-bash <(curl -fsSL https://raw.githubusercontent.com/mrcyberharsh/iot-hunter/main/install.sh) --venv --service
-bash <(curl -fsSL https://raw.githubusercontent.com/mrcyberharsh/iot-hunter/main/install.sh) --uninstall
-```
-
-The service option requires an active user systemd manager. On Ubuntu 24.04+
-with missing dependencies, the installer prints the required `apt` command for
-you to run.
+> [!CAUTION]
+> The dashboard binds to localhost in this example. Do not expose it directly to
+> the public internet; use a TLS reverse proxy and hardened access controls if
+> remote access is required.
 
 ## ⌘ CLI and desktop modes
 
@@ -157,16 +159,15 @@ Select an option:
 
 ## ◉ Dashboard capabilities
 
-The dashboard uses the existing FastAPI backend and SQLite data. Its sections
-cover:
+The dashboard uses the existing FastAPI backend and SQLite data. Its sections cover:
 
-- **Overview:** inventory-backed device and risk summaries.
-- **Discovery and inventory:** authorized scans, device details, filtering, and exports.
-- **Network map:** device categories without invented network relationships.
-- **Risk intelligence:** heuristic risk distribution and vulnerability summaries.
-- **Reports and history:** generated reports and persisted scan history.
-- **Schedules and alerts:** recurring scans and optional Telegram/webhook configuration.
-- **Management:** team access, role-bound API keys, application settings, and audit history.
+- **Overview:** inventory-backed device and risk summaries
+- **Discovery and inventory:** authorized scans, device details, filtering, and exports
+- **Network map:** device categories without invented network relationships
+- **Risk intelligence:** heuristic risk distribution and vulnerability summaries
+- **Reports and history:** generated reports and persisted scan history
+- **Schedules and alerts:** recurring scans and optional Telegram/webhook configuration
+- **Management:** team access, role-bound API keys, application settings, and audit history
 
 ### API reference
 
@@ -189,11 +190,11 @@ are revoked at database initialization and must be reissued.
 
 ### Current limitations
 
-- Risk labels are locally derived indicators, not CVSS scores.
-- Schedule records persist across restarts, but the API does not expose a next-run timestamp.
-- Scan progress is reported by completed subnet, not per host.
-- Email delivery and Redis-backed scan queues are not implemented.
-- Telegram and webhooks are optional; delivery failures do not change scan results.
+- Risk labels are locally derived indicators, not CVSS scores
+- Schedule records persist across restarts, but the API does not expose a next-run timestamp
+- Scan progress is reported by completed subnet, not per host
+- Email delivery and Redis-backed scan queues are not implemented
+- Telegram and webhooks are optional; delivery failures do not change scan results
 
 ## ⚿ Configuration and data protection
 

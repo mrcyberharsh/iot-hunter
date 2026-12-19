@@ -9,11 +9,11 @@
 An open-source, defensive toolkit for discovering and reviewing IoT assets on
 networks you own or are explicitly authorized to assess.
 
-[[Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-0D1117?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[[AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-0D1117?style=flat-square&logo=gnu&logoColor=white)](LICENSE)
-[[Stars](https://img.shields.io/github/stars/mrcyberharsh/iot-hunter?style=flat-square&logo=github&labelColor=0D1117&color=2F81F7)](https://github.com/mrcyberharsh/iot-hunter/stargazers)
-[[Forks](https://img.shields.io/github/forks/mrcyberharsh/iot-hunter?style=flat-square&logo=github&labelColor=0D1117&color=2F81F7)](https://github.com/mrcyberharsh/iot-hunter/forks)
-[[Issues](https://img.shields.io/github/issues/mrcyberharsh/iot-hunter?style=flat-square&logo=github&labelColor=0D1117&color=2F81F7)](https://github.com/mrcyberharsh/iot-hunter/issues)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-0D1117?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-0D1117?style=flat-square&logo=gnu&logoColor=white)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/mrcyberharsh/iot-hunter?style=flat-square&logo=github&labelColor=0D1117&color=2F81F7)](https://github.com/mrcyberharsh/iot-hunter/stargazers)
+[![Forks](https://img.shields.io/github/forks/mrcyberharsh/iot-hunter?style=flat-square&logo=github&labelColor=0D1117&color=2F81F7)](https://github.com/mrcyberharsh/iot-hunter/forks)
+[![Issues](https://img.shields.io/github/issues/mrcyberharsh/iot-hunter?style=flat-square&logo=github&labelColor=0D1117&color=2F81F7)](https://github.com/mrcyberharsh/iot-hunter/issues)
 
 <a href="https://opensourcesecurityindex.io/" target="_blank" rel="noopener">
   <img src="https://opensourcesecurityindex.io/badge.svg" alt="Open Source Security Index" width="200" />

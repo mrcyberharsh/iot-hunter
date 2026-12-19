@@ -13,7 +13,19 @@ networks you own or are explicitly authorized to assess.
 [![License](https://img.shields.io/badge/License-AGPL--3.0-A855F7?style=flat-square&logo=gnu&logoColor=white)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/mrcyberharsh/iot-hunter?style=flat-square&logo=github&color=22D3EE)](https://github.com/mrcyberharsh/iot-hunter/stargazers)
 [![Open issues](https://img.shields.io/github/issues/mrcyberharsh/iot-hunter?style=flat-square&logo=github&color=A855F7)](https://github.com/mrcyberharsh/iot-hunter/issues)
-
+<a
+    href="https://opensourcesecurityindex.io/"
+    target="_blank"
+    rel="noopener"
+>
+    <img
+        style="width: 282px; height: 56px"
+        src="https://opensourcesecurityindex.io/badge.svg"
+        alt="Open Source Security Index - Fastest Growing Open Source Security Projects"
+        width="282"
+        height="56"
+    />
+</a>
 [Explore features](#-what-it-does) · [Run the dashboard](#-run-the-web-dashboard) · [Install](#-run-the-web-dashboard) · [Security](#-configuration-and-data-protection)
 
 </div>

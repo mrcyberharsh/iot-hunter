@@ -1,27 +1,29 @@
 <div align="center">
 
-<img src="frontend/assets/logo.png" alt="MR CYBER PULSE" width="148" />
+<img src="frontend/assets/logo.png" alt="MR CYBER PULSE" width="120" />
 
 # IoT Hunter
 
-### See your network. Understand your exposure. Secure your devices.
+**See your network. Understand your exposure. Secure your devices.**
 
 An open-source, defensive toolkit for discovering and reviewing IoT assets on
 networks you own or are explicitly authorized to assess.
 
-[![Python](https://img.shields.io/badge/Python-3.11%2B-22D3EE?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![License](https://img.shields.io/badge/License-AGPL--3.0-A855F7?style=flat-square&logo=gnu&logoColor=white)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/mrcyberharsh/iot-hunter?style=flat-square&logo=github&color=22D3EE)](https://github.com/mrcyberharsh/iot-hunter/stargazers)
-[![Open issues](https://img.shields.io/github/issues/mrcyberharsh/iot-hunter?style=flat-square&logo=github&color=A855F7)](https://github.com/mrcyberharsh/iot-hunter/issues)
+[[Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-0D1117?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[[AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-0D1117?style=flat-square&logo=gnu&logoColor=white)](LICENSE)
+[[Stars](https://img.shields.io/github/stars/mrcyberharsh/iot-hunter?style=flat-square&logo=github&labelColor=0D1117&color=2F81F7)](https://github.com/mrcyberharsh/iot-hunter/stargazers)
+[[Forks](https://img.shields.io/github/forks/mrcyberharsh/iot-hunter?style=flat-square&logo=github&labelColor=0D1117&color=2F81F7)](https://github.com/mrcyberharsh/iot-hunter/forks)
+[[Issues](https://img.shields.io/github/issues/mrcyberharsh/iot-hunter?style=flat-square&logo=github&labelColor=0D1117&color=2F81F7)](https://github.com/mrcyberharsh/iot-hunter/issues)
 
 <a href="https://opensourcesecurityindex.io/" target="_blank" rel="noopener">
-  <img style="width: 282px; height: 56px" src="https://opensourcesecurityindex.io/badge.svg" alt="Open Source Security Index - Fastest Growing Open Source Security Projects" width="282" height="56" />
+  <img src="https://opensourcesecurityindex.io/badge.svg" alt="Open Source Security Index" width="200" />
 </a>
 
 [Features](#-what-it-does) · [Quick start](#-quick-start) · [Dashboard](#-run-the-web-dashboard) · [CLI](#-cli-and-desktop-modes) · [API](#api-reference) · [Security](#-configuration-and-data-protection) · [Contributing](#contributing)
 
 </div>
 
+---
 ---
 
 > [!WARNING]

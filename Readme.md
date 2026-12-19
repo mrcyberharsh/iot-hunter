@@ -6,13 +6,14 @@
 
 ### See your network. Understand your exposure. Secure your devices.
 
-An open-source, defensive toolkit for discovering and reviewing IoT assets on
-networks you own or are explicitly authorized to assess.
+An open-source, defensive toolkit for discovering and reviewing IoT assets on networks you own or are explicitly authorized to assess.
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-22D3EE?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-A855F7?style=flat-square&logo=gnu&logoColor=white)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/mrcyberharsh/iot-hunter?style=flat-square&logo=github&color=22D3EE)](https://github.com/mrcyberharsh/iot-hunter/stargazers)
 [![Open issues](https://img.shields.io/github/issues/mrcyberharsh/iot-hunter?style=flat-square&logo=github&color=A855F7)](https://github.com/mrcyberharsh/iot-hunter/issues)
+[![Open Source Security Index](https://img.shields.io/badge/Open%20Source%20Security%20Index-Listed-22D3EE?style=flat-square&logo=shield&logoColor=white)](https://opensourcesecurityindex.io/)
+[![OpenSSF Scorecard](https://img.shields.io/badge/OpenSSF-Scorecard-A855F7?style=flat-square&logo=openssf&logoColor=white)](https://openssf.org/)
 
 [Explore features](#-what-it-does) · [Run the dashboard](#-run-the-web-dashboard) · [Install](#-run-the-web-dashboard) · [Security](#-configuration-and-data-protection)
 
@@ -20,9 +21,19 @@ networks you own or are explicitly authorized to assess.
 
 ---
 
-> **Authorized use only.** IoT Hunter is a defensive auditing tool. Scan only
-> networks and devices you own or have explicit permission to assess. Findings
-> are indicators for investigation, not proof that a device is exploitable.
+<a href="https://opensourcesecurityindex.io/" target="_blank" rel="noopener">
+  <img
+    style="width: 282px; height: 56px"
+    src="https://opensourcesecurityindex.io/badge.svg"
+    alt="Open Source Security Index - Fastest Growing Open Source Security Projects"
+    width="282"
+    height="56"
+  />
+</a>
+
+---
+
+> **Authorized use only.** IoT Hunter is a defensive auditing tool. Scan only networks and devices you own or have explicit permission to assess. Findings are indicators for investigation, not proof that a device is exploitable.
 
 ## ✦ What it does
 
@@ -38,15 +49,13 @@ networks you own or are explicitly authorized to assess.
 | **Reporting** | PDF and JSON audit reports with common secret patterns redacted. Review reports before sharing. |
 | **Operations** | Scan history, persisted schedules, team roles, API keys, and redacted audit history. |
 
-The browser dashboard complements the existing CLI scanner and Tkinter interface;
-it does not replace the scanning engine.
+The browser dashboard complements the existing CLI scanner and Tkinter interface; it does not replace the scanning engine.
 
 ## ◈ Run the web dashboard
 
 ### Docker Compose
 
-Inspect the Compose configuration and `.env.example`, then create a local
-environment file and set a private admin secret of at least 32 characters:
+Inspect the Compose configuration and `.env.example`, then create a local environment file and set a private admin secret of at least 32 characters:
 
 ```bash
 cp .env.example .env
@@ -54,9 +63,7 @@ cp .env.example .env
 docker compose --env-file .env -f docker/docker-compose.yml up --build
 ```
 
-Open **http://127.0.0.1:8080**. Interactive API documentation is available at
-**http://127.0.0.1:8080/docs**. Persistent application data and reports are
-stored in `./data` and `./reports`.
+Open **http://127.0.0.1:8080**. Interactive API documentation is available at **http://127.0.0.1:8080/docs**. Persistent application data and reports are stored in `./data` and `./reports`.
 
 ### Local Python environment
 
@@ -67,16 +74,11 @@ PYTHONPATH=backend python3 -m uvicorn webapp:app \
   --app-dir backend --host 127.0.0.1 --port 8080
 ```
 
-The dashboard binds to localhost in this example. Do not expose it directly to
-the public internet; use a TLS reverse proxy and hardened access controls if
-remote access is required.
+The dashboard binds to localhost in this example. Do not expose it directly to the public internet; use a TLS reverse proxy and hardened access controls if remote access is required.
 
 ### One-command Linux installer
 
-Read [`install.sh`](./install.sh) and inspect what it does before running it.
-The installer does not invoke `sudo`, reveal the admin secret, or overwrite an
-existing `.env`. It binds the dashboard to `127.0.0.1` and preserves `.env`,
-`data/`, and `reports/` during uninstall.
+Read [`install.sh`](./install.sh) and inspect what it does before running it. The installer does not invoke `sudo`, reveal the admin secret, or overwrite an existing `.env`. It binds the dashboard to `127.0.0.1` and preserves `.env`, `data/`, and `reports/` during uninstall.
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/mrcyberharsh/iot-hunter/main/install.sh)
@@ -96,9 +98,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/mrcyberharsh/iot-hunter/main
 bash <(curl -fsSL https://raw.githubusercontent.com/mrcyberharsh/iot-hunter/main/install.sh) --uninstall
 ```
 
-The service option requires an active user systemd manager. On Ubuntu 24.04+
-with missing dependencies, the installer prints the required `apt` command for
-you to run.
+The service option requires an active user systemd manager. On Ubuntu 24.04+ with missing dependencies, the installer prints the required `apt` command for you to run.
 
 ## ⌘ CLI and desktop modes
 
@@ -109,8 +109,7 @@ python3 -m pip install -r requirements-dev.txt
 sudo env PYTHONPATH=backend python3 backend/iothunter.py
 ```
 
-On Windows, install Python 3.11+ and [Npcap](https://npcap.com/#download) with
-WinPcap API-compatible mode. Run PowerShell as Administrator:
+On Windows, install Python 3.11+ and [Npcap](https://npcap.com/#download) with WinPcap API-compatible mode. Run PowerShell as Administrator:
 
 ```powershell
 python backend/iothunter.py
@@ -122,8 +121,7 @@ The desktop interface is built with Tkinter:
 sudo python3 backend/gui.py
 ```
 
-Packet discovery may require elevated privileges and platform-specific packet
-capture dependencies. Confirm authorization in the scanner before proceeding.
+Packet discovery may require elevated privileges and platform-specific packet capture dependencies. Confirm authorization in the scanner before proceeding.
 
 <details>
 <summary><strong>Example CLI flow</strong></summary>
@@ -145,8 +143,7 @@ Select an option:
 
 ## ◉ Dashboard capabilities
 
-The dashboard uses the existing FastAPI backend and SQLite data. Its sections
-cover:
+The dashboard uses the existing FastAPI backend and SQLite data. Its sections cover:
 
 - **Overview:** inventory-backed device and risk summaries.
 - **Discovery and inventory:** authorized scans, device details, filtering, and exports.
@@ -169,11 +166,7 @@ cover:
 | Team and API keys | `/api/team/users`, `/api/api-keys` |
 | Audit and reports | `GET /api/audit-log`, `GET /api/report/{id}/pdf` |
 
-Authenticate with the bootstrap `X-Admin-Secret` or a role-bound `X-API-Key` at
-`POST /api/auth/token`; use the returned bearer token for protected routes.
-New API keys are stored as salted PBKDF2-HMAC-SHA256 verifiers using 600,000
-iterations. Keys issued by pre-release builds that stored plain SHA-256 digests
-are revoked at database initialization and must be reissued.
+Authenticate with the bootstrap `X-Admin-Secret` or a role-bound `X-API-Key` at `POST /api/auth/token`; use the returned bearer token for protected routes. New API keys are stored as salted PBKDF2-HMAC-SHA256 verifiers using 600,000 iterations. Keys issued by pre-release builds that stored plain SHA-256 digests are revoked at database initialization and must be reissued.
 
 ### Current limitations
 
@@ -185,34 +178,19 @@ are revoked at database initialization and must be reissued.
 
 ## ⚿ Configuration and data protection
 
-The API requires `IOT_HUNTER_ADMIN_SECRET` set to a random value of at least
-32 characters. Keep it private and do not use the example placeholder.
+The API requires `IOT_HUNTER_ADMIN_SECRET` set to a random value of at least 32 characters. Keep it private and do not use the example placeholder.
 
-To save Telegram or webhook credentials, configure
-`IOT_HUNTER_ENCRYPTION_KEY` with a Fernet key:
+To save Telegram or webhook credentials, configure `IOT_HUNTER_ENCRYPTION_KEY` with a Fernet key:
 
 ```bash
 python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 ```
 
-Keep the encryption key outside the database and back it up securely. Without
-it, alert secrets cannot be saved. Webhooks require HTTPS on port 443, resolve
-only to public IP addresses, are pinned to the validated IP, and do not follow
-redirects. Requests include an `X-IoT-Hunter-Signature` HMAC header and timestamp;
-receivers should validate the timestamp to limit replay. A webhook signing
-secret is shown only when first configured.
+Keep the encryption key outside the database and back it up securely. Without it, alert secrets cannot be saved. Webhooks require HTTPS on port 443, resolve only to public IP addresses, are pinned to the validated IP, and do not follow redirects. Requests include an `X-IoT-Hunter-Signature` HMAC header and timestamp; receivers should validate the timestamp to limit replay. A webhook signing secret is shown only when first configured.
 
-Firmware scanning accepts files up to 256 MiB. Tar extraction is limited to
-10,000 entries, 256 MiB per file, and 512 MiB total expanded data. Optional
-`binwalk` and `unsquashfs` extraction runs in a bubblewrap sandbox with a
-size-limited temporary filesystem and live file/entry checks. Install
-`bubblewrap` to enable those extractors; otherwise external extraction is
-skipped with a warning and raw firmware string scanning remains available.
+Firmware scanning accepts files up to 256 MiB. Tar extraction is limited to 10,000 entries, 256 MiB per file, and 512 MiB total expanded data. Optional `binwalk` and `unsquashfs` extraction runs in a bubblewrap sandbox with a size-limited temporary filesystem and live file/entry checks. Install `bubblewrap` to enable those extractors; otherwise external extraction is skipped with a warning and raw firmware string scanning remains available.
 
-Reports redact common credential fields and recognizable secret patterns.
-Generated local report files use owner-only permissions, but redaction cannot
-identify every possible secret. Review reports before sharing. Local inventory
-history is stored in `data/` and capped at 50 snapshots.
+Reports redact common credential fields and recognizable secret patterns. Generated local report files use owner-only permissions, but redaction cannot identify every possible secret. Review reports before sharing. Local inventory history is stored in `data/` and capped at 50 snapshots.
 
 ## ⛭ Development and tests
 
@@ -225,9 +203,7 @@ bandit -r backend -ll
 shellcheck install.sh
 ```
 
-CI also runs an Ubuntu installer smoke test, including dashboard and
-authenticated/unauthenticated API checks. Docker validation requires Docker
-Engine and the Compose plugin.
+CI also runs an Ubuntu installer smoke test, including dashboard and authenticated/unauthenticated API checks. Docker validation requires Docker Engine and the Compose plugin.
 
 ## ⌂ Project structure
 
@@ -251,10 +227,7 @@ iot-hunter/
 
 ## Contributing
 
-Bug reports, improvements, and pull requests are welcome. Please read
-[`CONTRIBUTING.md`](CONTRIBUTING.md) and
-[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) first. Do not include real internal
-IP addresses, packet captures, or credentials in public issues.
+Bug reports, improvements, and pull requests are welcome. Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) first. Do not include real internal IP addresses, packet captures, or credentials in public issues.
 
 - [Good first issues](https://github.com/mrcyberharsh/iot-hunter/labels/good%20first%20issue)
 - [Open an issue](https://github.com/mrcyberharsh/iot-hunter/issues)
@@ -262,10 +235,7 @@ IP addresses, packet captures, or credentials in public issues.
 
 ## License and credits
 
-Created by **Harsh Saini · [MR CYBER PULSE](https://github.com/mrcyberharsh)**.
-IoT Hunter is dual-licensed under **AGPL-3.0** for open-source use and a
-commercial license for proprietary/SaaS use. See [`LICENSE`](LICENSE) and
-[`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md) for details.
+Created by **Harsh Saini · [MR CYBER PULSE](https://github.com/mrcyberharsh)**. IoT Hunter is dual-licensed under **AGPL-3.0** for open-source use and a commercial license for proprietary/SaaS use. See [`LICENSE`](LICENSE) and [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md) for details.
 
 ---
 

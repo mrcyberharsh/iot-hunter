@@ -24,7 +24,6 @@ networks you own or are explicitly authorized to assess.
 </div>
 
 ---
----
 
 > [!WARNING]
 > **Authorized use only.** IoT Hunter is a defensive auditing tool. Scan only

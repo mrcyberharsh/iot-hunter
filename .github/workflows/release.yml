@@ -1,0 +1,132 @@
+name: release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build-ubuntu:
+    name: Build and install-test .deb (Ubuntu 24.04)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev python3-pip
+      - name: Build package
+        run: bash packaging/build-deb.sh
+      - name: Install package
+        run: sudo apt-get install -y ./dist/*.deb
+      - name: Smoke test installed application
+        run: |
+          set -euo pipefail
+          iot-hunter --version
+          for _ in $(seq 1 30); do
+            if curl -fsS --max-time 2 http://127.0.0.1:8080/ >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "dashboard did not become ready" >&2
+          systemctl status iot-hunter.service --no-pager || true
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iot-hunter-deb-ubuntu-24.04
+          path: dist/*.deb
+
+  build-debian:
+    name: Build and install-test .deb (Debian 12)
+    runs-on: ubuntu-24.04
+    container:
+      image: debian:12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates curl dpkg-dev git python3 python3-pip
+      - name: Build package
+        run: bash packaging/build-deb.sh
+      - name: Install package
+        run: apt-get install -y --no-install-recommends ./dist/*.deb
+      - name: Smoke test installed application
+        run: |
+          set -euo pipefail
+          iot-hunter --version
+          export IOT_HUNTER_ADMIN_SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+          export IOT_HUNTER_DATA="$(mktemp -d)"
+          iot-hunter-web --port 18080 &
+          for _ in $(seq 1 30); do
+            if curl -fsS --max-time 2 http://127.0.0.1:18080/ >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "dashboard did not become ready" >&2
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iot-hunter-deb-debian-12
+          path: dist/*.deb
+
+  publish:
+    name: Publish checksums and signed release assets
+    needs: [build-ubuntu, build-debian]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Collect artifacts and generate SHA256SUMS
+        run: |
+          mkdir -p dist
+          find artifacts -name '*.deb' -exec mv {} dist/ \;
+          bash packaging/generate-checksums.sh dist
+      - name: Import release signing key
+        env:
+          RELEASE_GPG_PRIVATE_KEY: ${{ secrets.RELEASE_GPG_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$RELEASE_GPG_PRIVATE_KEY" ]; then
+            echo "::error::RELEASE_GPG_PRIVATE_KEY is not configured; refusing to publish unsigned artifacts."
+            exit 1
+          fi
+          install -m 700 -d "$HOME/.gnupg"
+          if printf '%s' "$RELEASE_GPG_PRIVATE_KEY" | grep -q 'BEGIN PGP PRIVATE KEY'; then
+            printf '%s\n' "$RELEASE_GPG_PRIVATE_KEY" | gpg --batch --import
+          else
+            printf '%s' "$RELEASE_GPG_PRIVATE_KEY" | base64 --decode | gpg --batch --import
+          fi
+      - name: Sign SHA256SUMS
+        env:
+          RELEASE_GPG_PASSPHRASE: ${{ secrets.RELEASE_GPG_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          passphrase_file="$(mktemp)"
+          chmod 600 "$passphrase_file"
+          printf '%s' "$RELEASE_GPG_PASSPHRASE" > "$passphrase_file"
+          key_id="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr:/ { print $10; exit }')"
+          IOT_HUNTER_GPG_KEY_ID="$key_id" \
+            IOT_HUNTER_GPG_PASSPHRASE_FILE="$passphrase_file" \
+            bash packaging/sign-checksums.sh dist
+          rm -f "$passphrase_file"
+      - name: Verify checksums and signature
+        run: |
+          set -euo pipefail
+          gpg --verify dist/SHA256SUMS.gpg dist/SHA256SUMS
+          (cd dist && sha256sum -c SHA256SUMS)
+      - name: Upload assets to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release upload "$TAG" \
+            dist/*.deb dist/SHA256SUMS dist/SHA256SUMS.gpg --clobber

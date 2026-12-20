@@ -1,0 +1,28 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = purge ]; then
+    if [ -d /run/systemd/system ]; then
+        deb-systemd-invoke stop iot-hunter.service >/dev/null 2>&1 || true
+        systemctl daemon-reload >/dev/null 2>&1 || true
+    fi
+    deb-systemd-helper purge iot-hunter.service >/dev/null 2>&1 || true
+    deb-systemd-helper unmask iot-hunter.service >/dev/null 2>&1 || true
+
+    rm -f /etc/iot-hunter/iot-hunter.env
+    rmdir /etc/iot-hunter 2>/dev/null || true
+
+    if [ -d /var/lib/iot-hunter ] && [ -n "$(ls -A /var/lib/iot-hunter 2>/dev/null)" ]; then
+        echo "iot-hunter: user data in /var/lib/iot-hunter was preserved; remove it manually if it is no longer needed."
+    else
+        rmdir /var/lib/iot-hunter 2>/dev/null || true
+        if getent passwd iot-hunter >/dev/null; then
+            deluser --system iot-hunter >/dev/null 2>&1 || true
+        fi
+        if getent group iot-hunter >/dev/null; then
+            delgroup --system iot-hunter >/dev/null 2>&1 || true
+        fi
+    fi
+fi
+
+exit 0

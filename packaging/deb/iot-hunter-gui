@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+APP_DIR=/usr/lib/iot-hunter
+PYTHONPATH="$APP_DIR/backend:$APP_DIR/vendor${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH
+exec python3 "$APP_DIR/backend/gui.py" "$@"

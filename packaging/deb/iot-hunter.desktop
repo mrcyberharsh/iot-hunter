@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=IoT Hunter
+GenericName=IoT Security Scanner
+Comment=Defensive IoT discovery and review for authorized private networks
+Exec=iot-hunter-gui
+Icon=iot-hunter
+Terminal=false
+Categories=Network;Security;
+Keywords=iot;security;scan;network;
+StartupNotify=true

@@ -100,6 +100,23 @@ The service option requires an active user systemd manager. On Ubuntu 24.04+
 with missing dependencies, the installer prints the required `apt` command for
 you to run.
 
+### Debian/Ubuntu package
+
+Signed `.deb` packages are attached to
+[GitHub releases](https://github.com/mrcyberharsh/iot-hunter/releases). Pick the
+package matching your distribution and architecture, verify it as described in
+[`docs/packaging.md`](docs/packaging.md), then install it:
+
+```bash
+sudo apt install ./iot-hunter_4.0.0-1~bookworm_amd64.deb
+```
+
+The package provides the `iot-hunter` CLI, `iot-hunter-web` and
+`iot-hunter-gui` launchers, a desktop entry, and a systemd service on
+`127.0.0.1:8080`. See [`docs/packaging.md`](docs/packaging.md) for supported
+platforms, the package layout, build commands, and `SHA256SUMS` and GPG
+signature verification.
+
 ## ⌘ CLI and desktop modes
 
 Install the development requirements and run the scanner:

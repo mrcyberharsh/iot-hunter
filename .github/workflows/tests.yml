@@ -18,8 +18,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y shellcheck
-      - name: Lint installer
-        run: shellcheck install.sh
+      - name: Lint installer and packaging scripts
+        run: |
+          shellcheck install.sh packaging/*.sh \
+            packaging/deb/postinst packaging/deb/prerm packaging/deb/postrm \
+            packaging/deb/iot-hunter packaging/deb/iot-hunter-web packaging/deb/iot-hunter-gui
 
   static-analysis:
     runs-on: ubuntu-latest
@@ -57,6 +60,40 @@ jobs:
           python -m pytest -q -m integration --cov=backend --cov-append --cov-report=term-missing:skip-covered
       - name: Compile Python files
         run: python -m compileall -q backend tests
+
+  package-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev python3-pip
+      - name: Build Debian package
+        run: bash packaging/build-deb.sh
+      - name: Generate and verify checksums
+        run: |
+          bash packaging/generate-checksums.sh
+          (cd dist && sha256sum -c SHA256SUMS)
+      - name: Install package
+        run: sudo apt-get install -y ./dist/*.deb
+      - name: Smoke test installed application
+        run: |
+          set -euo pipefail
+          iot-hunter --version
+          for _ in $(seq 1 30); do
+            if curl -fsS --max-time 2 http://127.0.0.1:8080/ >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "dashboard did not become ready" >&2
+          systemctl status iot-hunter.service --no-pager || true
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iot-hunter-deb
+          path: dist/*.deb
 
   installer-smoke:
     runs-on: ubuntu-latest

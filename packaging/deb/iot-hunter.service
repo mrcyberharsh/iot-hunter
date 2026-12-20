@@ -1,0 +1,27 @@
+[Unit]
+Description=IoT Hunter dashboard
+Documentation=https://github.com/mrcyberharsh/iot-hunter
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=iot-hunter
+Group=iot-hunter
+WorkingDirectory=/var/lib/iot-hunter
+EnvironmentFile=/etc/iot-hunter/iot-hunter.env
+Environment=PYTHONPATH=/usr/lib/iot-hunter/backend:/usr/lib/iot-hunter/vendor
+ExecStart=/usr/bin/python3 -m uvicorn webapp:app --app-dir /usr/lib/iot-hunter/backend --host 127.0.0.1 --port 8080
+Restart=on-failure
+RestartSec=3
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/iot-hunter
+CapabilityBoundingSet=CAP_NET_RAW
+AmbientCapabilities=CAP_NET_RAW
+
+[Install]
+WantedBy=multi-user.target

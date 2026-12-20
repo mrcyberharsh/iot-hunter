@@ -1,0 +1,21 @@
+Package: iot-hunter
+Version: @DEB_VERSION@
+Architecture: @ARCH@
+Maintainer: Harsh Saini <cyber.h4rsh@zohomail.in>
+Section: net
+Priority: optional
+Installed-Size: @INSTALLED_SIZE@
+Depends: python3 (>= @PYTHON_MIN@), python3 (<< @PYTHON_NEXT@), adduser
+Recommends: python3-tk, libpcap0.8, bubblewrap
+Suggests: systemd, binwalk, squashfs-tools, redis-server
+Homepage: https://github.com/mrcyberharsh/iot-hunter
+Description: defensive IoT network scanner and dashboard
+ IoT Hunter discovers, fingerprints, and reviews IoT devices on private
+ networks that you own or are explicitly authorized to assess. It ships a
+ CLI scanner, a Tkinter desktop interface, and a local FastAPI web
+ dashboard with inventory history, risk indicators, reporting, and
+ scheduling.
+ .
+ This package is built for the distribution and CPU architecture on which
+ it was produced, and it bundles its Python runtime dependencies. Packet
+ capture requires appropriate network privileges.

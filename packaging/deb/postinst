@@ -1,0 +1,41 @@
+#!/bin/sh
+set -e
+
+install -d -m 0750 /var/lib/iot-hunter
+if ! getent group iot-hunter >/dev/null; then
+    addgroup --system iot-hunter
+fi
+if ! getent passwd iot-hunter >/dev/null; then
+    adduser --system --ingroup iot-hunter --home /var/lib/iot-hunter \
+        --no-create-home --disabled-login --shell /usr/sbin/nologin iot-hunter
+fi
+chown iot-hunter:iot-hunter /var/lib/iot-hunter
+
+install -d -m 0755 /etc/iot-hunter
+
+if [ ! -e /etc/iot-hunter/iot-hunter.env ]; then
+    secret="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
+    (umask 077
+     cat > /etc/iot-hunter/iot-hunter.env <<EOF
+# Managed by the iot-hunter package. This file holds the dashboard
+# bootstrap secret; back it up and never share it.
+IOT_HUNTER_ADMIN_SECRET=$secret
+IOT_HUNTER_DATA=/var/lib/iot-hunter
+IOT_HUNTER_CONFIG=/usr/lib/iot-hunter/backend/config.yaml
+EOF
+    )
+fi
+chown root:iot-hunter /etc/iot-hunter/iot-hunter.env
+chmod 0640 /etc/iot-hunter/iot-hunter.env
+
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload >/dev/null 2>&1 || true
+    deb-systemd-helper enable iot-hunter.service >/dev/null 2>&1 || true
+    if [ "$1" = configure ] && [ -n "${2:-}" ]; then
+        deb-systemd-invoke try-restart iot-hunter.service >/dev/null 2>&1 || true
+    elif [ "$1" = configure ]; then
+        deb-systemd-invoke start iot-hunter.service >/dev/null 2>&1 || true
+    fi
+fi
+
+exit 0

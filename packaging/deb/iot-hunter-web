@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+APP_DIR=/usr/lib/iot-hunter
+PYTHONPATH="$APP_DIR/backend:$APP_DIR/vendor${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH
+: "${IOT_HUNTER_DATA:=${XDG_DATA_HOME:-$HOME/.local/share}/iot-hunter}"
+: "${IOT_HUNTER_CONFIG:=$APP_DIR/backend/config.yaml}"
+export IOT_HUNTER_DATA IOT_HUNTER_CONFIG
+mkdir -p "$IOT_HUNTER_DATA"
+exec python3 -m uvicorn webapp:app --app-dir "$APP_DIR/backend" \
+    --host "${IOT_HUNTER_HOST:-127.0.0.1}" --port "${IOT_HUNTER_PORT:-8080}" "$@"

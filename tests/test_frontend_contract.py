@@ -141,6 +141,12 @@ def test_redesigned_dashboard_preserves_tools_and_labels_unavailable_history(das
     assert "function renderDashboard(state = 'ready')" in script
     assert "const onlineCount = devices.filter(d => d.online).length" in script
     assert "devices.filter(d => riskLevel(d) === 'High')" in script
+    assert "＋ Run Authorized Scan" in html
+    assert "Add / Scan Devices" not in html
+    assert "System Performance" in html
+    assert "All Devices" in html
+    assert "temperature" not in html.lower()
+    assert "power consumption" not in html.lower()
 
 
 def test_about_page_uses_project_logo_and_documents_verified_project_details():

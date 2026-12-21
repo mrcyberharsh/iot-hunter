@@ -671,6 +671,469 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
+  
+    /* ---------------------------------------------------------
+       IoT Hunter IndustryOS-inspired visual refresh.
+       Visual-only overrides: existing APIs, controls and workflows remain.
+       --------------------------------------------------------- */
+    :root {
+      --bg: #080e1a;
+      --card: #101a2b;
+      --card-2: #0d1728;
+      --panel: #0d1727;
+      --sidebar: 218px;
+      --text: #edf4ff;
+      --muted: #92a2b8;
+      --line: rgba(143, 164, 194, .14);
+      --cyan: #5bd5df;
+      --blue: #4c91f5;
+      --purple: #a66bf5;
+      --green: #39c88b;
+      --amber: #efb84d;
+      --rose: #ef7182;
+    }
+    body {
+      background:
+        radial-gradient(900px 560px at 92% -10%, rgba(49, 111, 205, .12), transparent 62%),
+        linear-gradient(135deg, #080e1a 0%, #09111f 55%, #080d17 100%);
+      color: var(--text);
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 13px 12px 16px;
+      background: linear-gradient(180deg, #101a2b 0%, #0b1422 100%);
+      border-right: 1px solid rgba(145, 169, 202, .15);
+      box-shadow: 12px 0 38px rgba(0, 0, 0, .12);
+    }
+    .brand {
+      position: relative;
+      inset: auto;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      height: 67px;
+      margin: 0 0 17px;
+      padding: 0 34px 0 3px;
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .brand-logo {
+      display: block;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      object-fit: contain;
+      padding: 3px;
+      border: 1px solid rgba(76, 145, 245, .28);
+      border-radius: 11px;
+      background: #0a1424;
+    }
+    .brand-copy { display: block; min-width: 0; white-space: normal; }
+    .brand-copy strong {
+      display: block;
+      color: #f2f7ff;
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: -.01em;
+    }
+    .brand-copy span {
+      display: block;
+      margin-top: 4px;
+      color: #8ea2bd;
+      font-size: 8px;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+    .collapse-btn {
+      top: 19px;
+      right: 10px;
+      width: 25px;
+      height: 25px;
+      border-color: rgba(143, 164, 194, .13);
+      border-radius: 8px;
+      background: #111d30;
+      color: #a5b6cd;
+    }
+    .nav-label {
+      margin: 13px 9px 7px;
+      color: #71839d;
+      font-size: 9px;
+      font-weight: 750;
+      letter-spacing: .13em;
+    }
+    .nav { display: grid; gap: 4px; }
+    .nav a {
+      height: 36px;
+      gap: 10px;
+      padding: 0 10px;
+      border-radius: 9px;
+      color: #a9b8cd;
+      font-size: 11px;
+      font-weight: 550;
+    }
+    .nav a:hover {
+      color: #f0f6ff;
+      background: rgba(113, 155, 216, .09);
+    }
+    .nav a.active {
+      color: #eaf3ff;
+      background: linear-gradient(95deg, rgba(51, 112, 197, .34), rgba(51, 112, 197, .13));
+      box-shadow: inset 0 0 0 1px rgba(88, 150, 240, .18);
+    }
+    .nav a.active svg { color: #82b9ff; }
+    .nav svg { width: 16px; height: 16px; flex-basis: 16px; }
+    .sidebar-footer {
+      left: 12px;
+      right: 12px;
+      bottom: 13px;
+    }
+    .sidebar-footer .system-card {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(15, 26, 43, .8);
+    }
+    .sidebar-footer .system-row {
+      color: #a8bad0;
+      font-size: 10px;
+      font-weight: 550;
+    }
+    .sidebar-footer .system-row::before { content: none; }
+    .sidebar-footer .status-dot { display: inline-block; }
+    body.sidebar-collapsed { --sidebar: 72px; }
+    body.sidebar-collapsed .brand {
+      justify-content: center;
+      padding: 0;
+      margin-bottom: 17px;
+    }
+    body.sidebar-collapsed .brand-logo { width: 38px; height: 38px; }
+    body.sidebar-collapsed .brand-copy,
+    body.sidebar-collapsed .nav-label,
+    body.sidebar-collapsed .system-card { display: none; }
+    body.sidebar-collapsed .collapse-btn { display: grid; right: 5px; top: 59px; }
+    .main { background: transparent; min-width: 0; }
+    .topbar {
+      height: 65px;
+      gap: 14px;
+      padding: 0 24px;
+      background: rgba(8, 14, 26, .92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+    }
+    .title-block { min-width: 180px; }
+    .title-block h1 { color: #f0f5ff; font-size: 15px; font-weight: 700; }
+    .title-block p { margin-top: 3px; color: #899ab1; font-size: 10px; }
+    .global-search {
+      width: min(300px, 30vw);
+      height: 36px;
+      border: 1px solid rgba(143, 164, 194, .12);
+      border-radius: 999px;
+      background: #101a2a;
+    }
+    .global-search svg { width: 15px; height: 15px; color: #8ca0ba; }
+    .global-search input { color: #e9f1fc; font-size: 11px; }
+    .global-search input::placeholder { color: #788aa3; }
+    .global-search kbd { color: #778ba6; }
+    .global-search:focus-within {
+      border-color: rgba(76, 145, 245, .55);
+      box-shadow: 0 0 0 3px rgba(76, 145, 245, .08);
+    }
+    .top-actions { gap: 8px; margin-left: 10px; }
+    .icon-button, .outline-button, .secondary-button {
+      height: 35px;
+      border: 1px solid rgba(143, 164, 194, .15);
+      border-radius: 9px;
+      background: #111d30;
+      color: #dce8f8;
+    }
+    .icon-button { width: 35px; }
+    .icon-button:hover, .outline-button:hover {
+      border-color: rgba(76, 145, 245, .38);
+      background: #17263c;
+    }
+    .primary-button {
+      min-height: 35px;
+      height: 35px;
+      padding: 0 14px;
+      border: 1px solid rgba(105, 162, 245, .4);
+      border-radius: 999px;
+      background: linear-gradient(135deg, #367bd4, #285eb4);
+      color: white;
+      box-shadow: 0 7px 20px rgba(34, 92, 169, .2);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .primary-button:hover { filter: brightness(1.09); }
+    .secondary-button {
+      padding: 0 13px;
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .content {
+      max-width: 1680px;
+      padding: 24px 24px 40px;
+    }
+    .section-heading {
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .section-heading h2 {
+      color: #edf4ff;
+      font-size: 18px;
+      font-weight: 720;
+      letter-spacing: -.025em;
+    }
+    .section-heading p {
+      margin-top: 5px;
+      color: #8d9eb5;
+      font-size: 10px;
+    }
+    .overview-heading { gap: 14px; }
+    .overview-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(16, 27, 44, .8);
+      color: #93a5bd;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+    .summary-pill strong { color: #e5efff; font-size: 12px; }
+    .kpi-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 13px;
+      margin-bottom: 19px;
+    }
+    .kpi-card, .card {
+      border: 1px solid rgba(143, 164, 194, .13);
+      border-radius: 14px;
+      background: linear-gradient(150deg, rgba(17, 28, 46, .98), rgba(11, 20, 34, .98));
+      box-shadow: 0 10px 25px rgba(0, 0, 0, .12);
+    }
+    .kpi-card {
+      min-height: 124px;
+      padding: 17px 18px;
+      overflow: hidden;
+    }
+    .kpi-card::after {
+      display: block;
+      width: 120px;
+      height: 120px;
+      right: -55px;
+      bottom: -65px;
+      background: rgba(76, 145, 245, .055);
+    }
+    .kpi-head { color: #98a9c0; font-size: 11px; }
+    .kpi-icon {
+      width: 29px;
+      height: 29px;
+      border-radius: 9px;
+      background: rgba(76, 145, 245, .12);
+      color: #83b7ff;
+    }
+    .kpi-card:nth-child(2) .kpi-icon { color: #4fd0b0; background: rgba(57, 200, 139, .1); }
+    .kpi-card:nth-child(3) .kpi-icon { color: #efbd60; background: rgba(239, 184, 77, .11); }
+    .kpi-card:nth-child(4) .kpi-icon { color: #eb8491; background: rgba(239, 113, 130, .1); }
+    .kpi-value {
+      margin-top: 14px;
+      color: #f4f8ff;
+      font-size: 29px;
+      font-weight: 720;
+      letter-spacing: -.035em;
+    }
+    .kpi-meta { margin-top: 7px; color: #7f91aa; font-size: 9px; }
+    .dashboard-subheading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 4px 0 11px;
+    }
+    .dashboard-subheading h2 {
+      margin: 0;
+      color: #eaf2ff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .dashboard-subheading p {
+      margin: 4px 0 0;
+      color: #8294ad;
+      font-size: 9px;
+    }
+    .live-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #8ca0ba;
+      font-size: 9px;
+    }
+    .live-label i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(57, 200, 139, .35);
+    }
+    .dashboard-analytics {
+      grid-template-columns: minmax(0, 1.15fr) minmax(220px, .88fr) minmax(250px, 1fr);
+      gap: 12px;
+    }
+    .dashboard-secondary {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .compact-card {
+      min-height: 186px;
+      padding: 15px 16px;
+      border-radius: 14px;
+    }
+    .panel-heading { margin-bottom: 13px; }
+    .panel-heading h2 { color: #e9f1fe; font-size: 11px; font-weight: 680; }
+    .panel-link { color: #8bbcff; font-size: 10px; }
+    .panel-note { color: #8294ad; font-size: 9px; }
+    .activity-row {
+      padding: 9px 0;
+      border-bottom-color: rgba(143, 164, 194, .1);
+      font-size: 9px;
+    }
+    .chart-placeholder {
+      border-radius: 9px;
+      background: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(143,164,194,.055) 28px);
+      color: #8498b2;
+      font-size: 10px;
+    }
+    .type-donut { box-shadow: 0 0 0 7px rgba(76, 145, 245, .045); }
+    .bar-track, .trend-track { background: #1a2940; }
+    .bar-fill { background: linear-gradient(90deg, #4c91f5, #59cbd9); }
+    .recent-assets {
+      margin-top: 13px;
+      border-radius: 14px;
+    }
+    .recent-assets-head {
+      min-height: 61px;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom-color: rgba(143, 164, 194, .12);
+    }
+    .recent-assets-head h2 { color: #edf4ff; font-size: 13px; font-weight: 700; }
+    .recent-assets-head .search-box { width: 180px; }
+    .recent-assets-head .search-box input,
+    .recent-assets-head .filter-select {
+      height: 34px;
+      border: 1px solid rgba(143, 164, 194, .14);
+      border-radius: 9px;
+      background: #0d1829;
+      color: #dce8f8;
+      font-size: 10px;
+    }
+    .recent-assets-head .search-box input::placeholder { color: #71839d; }
+    .recent-assets-head .filter-select { min-width: 110px; }
+    .recent-assets .table-wrap { min-height: 180px; }
+    .recent-assets table { font-size: 10px; }
+    .recent-assets th {
+      height: 40px;
+      padding: 0 13px;
+      color: #8497b1;
+      background: rgba(9, 17, 30, .55);
+      font-size: 9px;
+    }
+    .recent-assets td {
+      height: 53px;
+      padding: 0 13px;
+      color: #d9e5f5;
+      border-bottom-color: rgba(143, 164, 194, .075);
+    }
+    .recent-assets tbody tr:hover { background: rgba(76, 145, 245, .055); }
+    .asset-icon { border-radius: 7px; background: rgba(76, 145, 245, .14); color: #9bc5ff; }
+    .status-pill, .risk-pill, .port-tag { border-radius: 999px; }
+    .status-pill.online { color: #50d4a2; background: rgba(57, 200, 139, .12); }
+    .status-pill.offline { color: #a4b0c2; background: rgba(143, 164, 194, .1); }
+    .risk-pill.high { color: #ff9aa5; background: rgba(239, 113, 130, .13); }
+    .risk-pill.medium { color: #f2c16b; background: rgba(239, 184, 77, .12); }
+    .risk-pill.low { color: #83c3e9; background: rgba(76, 145, 245, .12); }
+    .port-tag.normal { color: #89c1ff; background: rgba(76, 145, 245, .1); }
+    .port-tag.risky { color: #ff9ba5; background: rgba(239, 113, 130, .12); }
+    .card-header h2 { color: #eaf2ff; }
+    .field label { color: #95a7c0; }
+    .field input, .filter-select, #secretInput {
+      border-color: rgba(143, 164, 194, .16);
+      border-radius: 9px;
+      background: #0d1829;
+      color: #e4edfb;
+    }
+    .field input:focus, .filter-select:focus, #secretInput:focus {
+      border-color: rgba(76, 145, 245, .6);
+      box-shadow: 0 0 0 3px rgba(76, 145, 245, .08);
+    }
+    .management-table th { background: rgba(9, 17, 30, .55); }
+    .management-table td { border-bottom-color: rgba(143, 164, 194, .08); }
+    .coming-card { border-radius: 15px; background: linear-gradient(150deg, #111c2f, #0d1727); }
+    .profile-card, .about-card { border-radius: 14px; }
+    .detail-panel { background: #0d1727; border-left-color: var(--line); }
+    .detail-top { border-bottom-color: var(--line); }
+    .footer { color: #647792; }
+    @media (max-width: 1180px) {
+      .dashboard-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dashboard-analytics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dashboard-analytics > :last-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 900px) {
+      :root { --sidebar: 218px; }
+      .sidebar { padding: 12px 12px 16px; }
+      .brand { position: relative; top: auto; left: auto; right: auto; padding: 0 34px 0 3px; }
+      .topbar { padding: 0 12px; gap: 8px; }
+      .content { padding: 16px 13px 28px; }
+      .global-search { width: min(200px, 35vw); }
+      .overview-heading { align-items: flex-start; flex-direction: column; }
+      .overview-actions { width: 100%; justify-content: space-between; }
+    }
+    @media (max-width: 620px) {
+      .topbar { height: 58px; }
+      .title-block { min-width: 0; }
+      .title-block h1 { font-size: 13px; }
+      .title-block p { display: none; }
+      .global-search { width: 36px; flex: 0 0 36px; }
+      .global-search:focus-within { width: min(170px, 38vw); }
+      .global-search kbd { display: none; }
+      .top-actions { gap: 5px; margin-left: auto; }
+      .top-actions .icon-button#refreshTop { display: none; }
+      .top-actions #exportReport { display: none; }
+      .top-actions #logoutBtn { display: none; }
+      .content { padding: 13px 10px 24px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .kpi-card { min-height: 110px; padding: 13px; }
+      .kpi-value { font-size: 25px; }
+      .dashboard-analytics, .dashboard-secondary { grid-template-columns: 1fr; }
+      .dashboard-analytics > :last-child { grid-column: auto; }
+      .recent-assets-head { align-items: stretch; flex-wrap: wrap; }
+      .recent-assets-head h2 { width: 100%; }
+      .recent-assets-head .search-box { width: 100%; }
+      .recent-assets-head .filter-select { flex: 1; min-width: 0; }
+      .recent-assets .table-wrap { min-height: 160px; }
+      .table-wrap { scrollbar-color: #354a68 #0b1422; }
+      .summary-pill { min-height: 31px; }
+      .dashboard-subheading { align-items: flex-start; }
+    }
+
+  
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .overview-actions { flex-wrap: wrap; }
+    }
+
   </style>
 </head>
 <body>
@@ -678,7 +1141,7 @@
     <aside class="sidebar" aria-label="Primary navigation">
       <div class="brand">
         <img class="brand-logo" src="/assets/logo.png" alt="IoT Hunter">
-        <span class="brand-version">VERSION 4.0.0</span>
+        <div class="brand-copy"><strong>IoT Hunter</strong><span>MR CYBER PULSE · v4.0.0</span></div>
       </div>
       <button class="collapse-btn" id="sidebarCollapse" type="button" aria-label="Collapse sidebar" title="Collapse sidebar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -720,7 +1183,7 @@
         <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open navigation">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
-        <div class="title-block"><h1 id="pageTitle">Dashboard</h1><p id="pageSubtitle">Overview of your IoT attack surface</p></div>
+        <div class="title-block"><h1 id="pageTitle">Device Management</h1><p id="pageSubtitle">Monitor and manage discovered IoT assets</p></div>
         <label class="global-search" aria-label="Search assets, IPs, vendors">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
           <input id="globalSearch" type="search" placeholder="Search assets, IPs, vendors…" autocomplete="off"><kbd>CTRL + K</kbd>
@@ -745,32 +1208,35 @@
 
       <div class="content">
         <section id="dashboardPage" class="app-page active" aria-label="Dashboard overview">
-          <div class="section-heading">
-            <div><h2>IoT asset overview</h2><p>Live values from the current authorized inventory · <span id="dashboardUpdated">Waiting for inventory</span></p></div>
-            <button class="secondary-button" id="openScan" type="button">Start authorized scan</button>
+          <div class="section-heading overview-heading">
+            <div><h2>Device Management</h2><p>Live values from the current authorized inventory · <span id="dashboardUpdated">Waiting for inventory</span></p></div>
+            <div class="overview-actions">
+              <span class="summary-pill">CVE references <strong id="dashCves">—</strong></span>
+              <button class="primary-button" id="openScan" type="button">＋ Run Authorized Scan</button>
+            </div>
           </div>
           <div class="kpi-grid">
-            <article class="kpi-card"><div class="kpi-head"><span>Total assets</span><span class="kpi-icon">▦</span></div><div id="dashTotal" class="kpi-value">—</div><div class="kpi-meta">Current inventory</div></article>
-            <article class="kpi-card"><div class="kpi-head"><span>Online</span><span class="kpi-icon">⌁</span></div><div id="dashOnline" class="kpi-value">—</div><div class="kpi-meta">Responding assets</div></article>
-            <article class="kpi-card"><div class="kpi-head"><span>CVE references</span><span class="kpi-icon">⌑</span></div><div id="dashCves" class="kpi-value">—</div><div class="kpi-meta">Not severity-rated by this backend</div></article>
-            <article class="kpi-card"><div class="kpi-head"><span>High · heuristic</span><span class="kpi-icon">△</span></div><div id="dashHigh" class="kpi-value">—</div><div class="kpi-meta">Local indicator, not CVSS</div></article>
-            <article class="kpi-card"><div class="kpi-head"><span>Vendors observed</span><span class="kpi-icon">⌘</span></div><div id="dashVendors" class="kpi-value">—</div><div class="kpi-meta">Distinct vendor labels</div></article>
+            <article class="kpi-card"><div class="kpi-head"><span>Active devices</span><span class="kpi-icon">▦</span></div><div id="dashTotal" class="kpi-value">—</div><div class="kpi-meta">Discovered in authorized inventory</div></article>
+            <article class="kpi-card"><div class="kpi-head"><span>Online</span><span class="kpi-icon">⌁</span></div><div id="dashOnline" class="kpi-value">—</div><div class="kpi-meta">Responding devices</div></article>
+            <article class="kpi-card"><div class="kpi-head"><span>Warning indicators</span><span class="kpi-icon">△</span></div><div id="dashHigh" class="kpi-value">—</div><div class="kpi-meta">High-risk heuristic · review required</div></article>
+            <article class="kpi-card"><div class="kpi-head"><span>Offline</span><span class="kpi-icon">◌</span></div><div id="dashOffline" class="kpi-value">—</div><div class="kpi-meta">Not responding in latest inventory</div></article>
           </div>
 
+          <div class="dashboard-subheading"><div><h2>System Performance</h2><p>Asset composition, scan activity and security exposure</p></div><span class="live-label"><i></i> Inventory view</span></div>
           <div class="dashboard-analytics">
             <section class="card compact-card">
-              <div class="panel-heading"><h2>Assets by vendor</h2><span class="panel-note">Current inventory</span></div>
+              <div class="panel-heading"><h2>Device distribution</h2><span class="panel-note">By vendor</span></div>
               <div id="vendorChart" class="bar-list" aria-live="polite"><div class="chart-placeholder">Loading vendor data…</div></div>
             </section>
             <section class="card compact-card">
-              <div class="panel-heading"><h2>Device types</h2><span class="panel-note">Reported labels</span></div>
+              <div class="panel-heading"><h2>Device composition</h2><span class="panel-note">Reported types</span></div>
               <div class="type-chart-wrap">
                 <div id="typeDonut" class="type-donut"><div class="type-donut-center"><strong id="typeTotal">—</strong><span>assets</span></div></div>
                 <div id="typeLegend" class="type-legend"><span class="panel-note">Loading inventory…</span></div>
               </div>
             </section>
             <section class="card compact-card">
-              <div class="panel-heading"><h2>Recent scans</h2><button id="openHistory" class="panel-link" type="button">View history</button></div>
+              <div class="panel-heading"><h2>Recent scan activity</h2><button id="openHistory" class="panel-link" type="button">View history</button></div>
               <div id="dashboardScanActivity" class="chart-placeholder">Loading scan activity…</div>
             </section>
           </div>
@@ -796,7 +1262,7 @@
 
           <section class="card recent-assets">
             <div class="recent-assets-head">
-              <h2>Recent assets <span id="recentAssetCount" class="panel-note"></span></h2>
+              <h2>All Devices <span id="recentAssetCount" class="panel-note"></span></h2>
               <div class="search-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
                 <input id="recentSearch" type="search" placeholder="Search inventory" aria-label="Search current inventory">
@@ -1378,7 +1844,7 @@ async function loadDashboardActivity() {
 }
 
 function renderDashboard(state = 'ready') {
-  const metricIds = ['dashTotal', 'dashOnline', 'dashCves', 'dashHigh', 'dashVendors'];
+  const metricIds = ['dashTotal', 'dashOnline', 'dashCves', 'dashHigh', 'dashOffline'];
   if (state !== 'ready') {
     metricIds.forEach(id => $(id).textContent = '—');
     $('dashboardUpdated').textContent = state === 'error' ? 'Inventory unavailable' : 'Sign in to load inventory';
@@ -1396,14 +1862,14 @@ function renderDashboard(state = 'ready') {
   }
 
   const onlineCount = devices.filter(d => d.online).length;
+  const offlineCount = devices.length - onlineCount;
   const cveCount = devices.reduce((count, d) => count + cveIds(d).length, 0);
   const highCount = devices.filter(d => riskLevel(d) === 'High').length;
-  const vendors = new Set(devices.map(d => d.vendor).filter(v => typeof v === 'string' && v.trim()));
   $('dashTotal').textContent = devices.length;
   $('dashOnline').textContent = onlineCount;
   $('dashCves').textContent = cveCount;
   $('dashHigh').textContent = highCount;
-  $('dashVendors').textContent = vendors.size;
+  $('dashOffline').textContent = offlineCount;
   $('dashboardUpdated').textContent = devices.length ? `Updated ${new Date().toLocaleTimeString()}` : 'No devices in current inventory';
 
   const vendorCounts = new Map();
@@ -2289,7 +2755,7 @@ function configureAutoRefresh(seconds) {
 /* ---------- navigation and init ---------- */
 function showAppPage(page) {
   const targets = {
-    dashboard: ['dashboardPage', 'Dashboard', 'Overview of your IoT attack surface'],
+    dashboard: ['dashboardPage', 'Device Management', 'Monitor and manage discovered IoT assets'],
     about: ['aboutPage', 'About IoT Hunter', 'MR CYBER PULSE · defensive IoT inventory'],
     profile: ['profilePage', 'Profile', 'Local administrator session'],
     history: ['historyPage', 'Scan History', 'Persisted scan outcomes'],

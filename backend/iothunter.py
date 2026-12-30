@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 MR Cyber Pulse
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 IoT Hunter - Defensive IoT Security Toolkit
 Built by MR CYBER (Harsh Saini)

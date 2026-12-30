@@ -2,14 +2,14 @@
 
 IoT Hunter is available under a dual-license model:
 
-- **Community use:** GNU General Public License v3.0 (GPL-3.0)
-- **Commercial use:** Paid commercial license issued by MR Cyber Pulse
+- **Community use:** GNU Affero General Public License v3.0 (AGPL-3.0)
+- **Commercial use:** Paid commercial license issued by **MR Cyber Pulse**
 
 ## Community License
 
-Individuals, researchers, students, non-profit organizations, and organizations that comply with GPL-3.0 may use, modify, and distribute IoT Hunter under the terms in [`LICENSE`](LICENSE).
+Individuals, researchers, students, non-profit organizations, and organizations that comply with AGPL-3.0 may use, modify, and distribute IoT Hunter under the terms in [`LICENSE`](LICENSE).
 
-GPL-3.0 source and derivative works must remain available under GPL-compatible terms. GPL-3.0 does not provide a right to distribute or deploy proprietary modifications as closed-source software.
+AGPL-3.0 requires that derivative works and network deployments (SaaS) make source code available under AGPL-compatible terms. AGPL-3.0 does not provide a right to distribute or deploy proprietary modifications as closed-source software.
 
 ## Commercial License
 
@@ -17,7 +17,8 @@ A commercial license is intended for organizations that need one or more of the 
 
 - Use in proprietary or closed-source products
 - Integration into customer products or internal commercial platforms
-- Distribution of IoT Hunter without GPL source-sharing obligations
+- Distribution of IoT Hunter without AGPL source-sharing obligations
+- Deployment as SaaS / multi-tenant service without providing source to end users (waiver of AGPL Section 13)
 - Deployment of proprietary modifications or derivative applications
 - Enterprise terms, updates, or support negotiated separately
 
@@ -31,7 +32,7 @@ Commercial licensing terms are customized for each organization. This repository
 Please include:
 
 - Company and authorized contact name
-- Intended use and deployment model
+- Intended use and deployment model (on-prem / SaaS / embedded)
 - Number of products, installations, or users
 - Whether source-code redistribution or SaaS/B2B deployment is involved
 - Required support, SLA, or modification requirements

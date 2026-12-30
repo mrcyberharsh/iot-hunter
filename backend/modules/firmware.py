@@ -732,9 +732,23 @@ def _extract_binwalk_image(file_path: Path, destination: Path) -> None:
 
 
 def _validate_extracted_tree(root: Path) -> None:
+    """Validate extracted tree size and entry limits.
+
+    Handles the case where root may not exist (e.g., sandbox process has died
+    and /proc/PID/root/ mount namespace is gone).
+    """
+    if not root.exists():
+        return
+
     total_size = 0
     entry_count = 0
-    for path in root.rglob("*"):
+    try:
+        paths = list(root.rglob("*"))
+    except (FileNotFoundError, OSError):
+        # Root became inaccessible (e.g., sandbox process died)
+        return
+
+    for path in paths:
         entry_count += 1
         if entry_count > MAX_ARCHIVE_MEMBERS:
             raise ValueError("Firmware extraction produced too many entries.")

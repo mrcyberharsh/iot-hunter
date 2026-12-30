@@ -3,4 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 set -e
 
-if [ -d /run/systemd/system
+if [ -d /run/systemd/system ] && [ "$1" = remove ]; then
+    deb-systemd-invoke stop iot-hunter.service >/dev/null 2>&1 || true
+fi
+
+exit 0

@@ -8,6 +8,7 @@ Built by MR CYBER (Harsh Saini)
 """
 
 import argparse
+import json
 import os
 import sys
 from pathlib import Path
@@ -19,7 +20,7 @@ PROJECT_DIR = BACKEND_DIR.parent
 CONFIG_PATH = Path(os.getenv("IOT_HUNTER_CONFIG", BACKEND_DIR / "config.yaml"))
 sys.path.insert(0, str(BACKEND_DIR))
 
-from modules import anomaly, discovery, fingerprint, inventory, protocol, remediation, reporting
+from modules import anomaly, discovery, fingerprint, inventory, protocol, remediation, reporting, sbom
 from modules.firmware import scan_firmware_file
 
 VERSION = "v3.1"
@@ -86,7 +87,8 @@ Select an option:
   2) Discovery only
   3) Protocol scan only
   4) Anomaly monitor only
-  5) Exit
+  5) Generate SBOM
+  6) Exit
 """
     )
     return input("Choice: ").strip()
@@ -144,11 +146,60 @@ def run_full_scan(config):
     logging.info("Full scan complete. Reports: %s, %s", json_path, pdf_path)
 
 
+def run_sbom(config, args):
+    """Generate SBOM from scan results or firmware."""
+    print("[*] Generating SBOM...")
+    
+    # Run discovery and fingerprinting to get devices
+    disc = discovery.run_discovery(config)
+    devices = fingerprint.run_fingerprint(disc["devices"])
+    
+    scan_results = {
+        "devices": devices,
+        "discovery": {"interface": disc["interface"], "subnet": disc["subnet"]},
+        "python_dependencies": []
+    }
+    
+    # Parse python dependencies from requirements
+    try:
+        from modules.sbom import create_sbom_from_scan, SBOMFormat
+        generator = sbom.create_sbom_from_scan(
+            scan_results,
+            firmware_path=args.firmware if hasattr(args, 'firmware') else None
+        )
+        
+        fmt = SBOMFormat.SPDX if args.format == "spdx" else sbom.SBOMFormat.CYCLONEDX
+        output = generator.to_json(fmt)
+        
+        if args.output:
+            with open(args.output, "w") as f:
+                f.write(output)
+            print(f"[+] SBOM written to {args.output}")
+        else:
+            print(output)
+            
+    except Exception as exc:
+        print(f"[!] SBOM generation failed: {exc}")
+        return 1
+    
+    return 0
+
+
 def parse_args():
     parser = argparse.ArgumentParser(description="IoT Hunter - Defensive IoT Security Toolkit")
     parser.add_argument("--version", action="store_true", help="Show IoT Hunter version and exit.")
     parser.add_argument("--verbose", action="store_true", help="Enable verbose debug logging.")
     parser.add_argument("--firmware", help="Path to a firmware image (.bin, .img, .tar, .squashfs).")
+    
+    subparsers = parser.add_subparsers(dest="command", help="Available commands")
+    
+    # SBOM subcommand
+    sbom_parser = subparsers.add_parser("sbom", help="Generate SBOM (Software Bill of Materials)")
+    sbom_parser.add_argument("--format", choices=["spdx", "cyclonedx"], default="spdx",
+                            help="Output format (default: spdx)")
+    sbom_parser.add_argument("--output", "-o", help="Output file path (default: stdout)")
+    sbom_parser.add_argument("--firmware", help="Path to firmware image for SBOM")
+    
     return parser.parse_args()
 
 
@@ -157,8 +208,17 @@ def main():
     show_banner()
 
     if args.version:
-        print(f"IoT Hunter {VERSION}")
+        print(f"IoT Hunter 3.1")
         return
+
+    if args.command == "sbom":
+        if not disclaimer_prompt():
+            print("Authorization not confirmed. Exiting.")
+            sys.exit(1)
+        
+        config = load_config()
+        setup_logging(config)
+        return run_sbom(config, args)
 
     if args.firmware:
         findings = scan_firmware_file(args.firmware)
@@ -207,6 +267,12 @@ def main():
             except RuntimeError as exc:
                 print(f"[!] {exc}")
         elif choice == "5":
+            if not disclaimer_prompt():
+                print("Authorization not confirmed. Exiting.")
+                sys.exit(1)
+            config = load_config()
+            return run_sbom(config, type('Args', (), {'format': 'spdx', 'output': None, 'firmware': None})())
+        elif choice == "6":
             print("Goodbye. Stay secure.")
             break
         else:

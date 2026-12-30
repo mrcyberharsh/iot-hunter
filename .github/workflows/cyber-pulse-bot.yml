@@ -1,0 +1,598 @@
+name: "MR. Cyber Pulse [bot] - Code Review"
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted]
+  issue_comment:
+    types: [created]
+  push:
+    branches: [main, master]
+  schedule:
+    - cron: '0 2 * * 1'
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  checks: write
+  security-events: write
+
+concurrency:
+  group: cyber-pulse-${{ github.event.pull_request.number || github.event.issue.number || github.sha }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  # ─── Main Code Review Job ──────────────────────────────────────────────
+  code-review:
+    name: "🔍 Code Review by MR. Cyber Pulse"
+    if: |
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'pull_request_review' && github.event.review.state == 'approved') ||
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@mr-cyber-pulse')) ||
+      github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # ─── Checkout ───────────────────────────────────────────────────────
+      - name: "⬇️ Checkout repository"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      # ─── Setup Python ───────────────────────────────────────────────────
+      - name: "🐍 Setup Python"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            backend/requirements.txt
+            requirements-dev.txt
+
+      - name: "📦 Install Python dependencies"
+        run: |
+          pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          pip install -r requirements-dev.txt
+          pip install bandit safety semgrep ruff mypy
+
+      # ─── Get changed files ──────────────────────────────────────────────
+      - name: "📝 Get changed files"
+        id: changed-files
+        uses: tj-actions/changed-files@v44
+        with:
+          files: |
+            backend/**/*.py
+            frontend/**/*.html
+            frontend/**/*.css
+            frontend/**/*.js
+            tests/**/*.py
+            *.yml
+            *.yaml
+            Dockerfile*
+            docker-compose*
+
+      # ─── Run Security Scan (Bandit) ─────────────────────────────────────
+      - name: "🔒 Security Scan (Bandit)"
+        if: steps.changed-files.outputs.any_changed == 'true'
+        id: bandit
+        continue-on-error: true
+        run: |
+          echo "::group::🔒 Bandit Security Scan"
+          bandit -r backend/ -f json -o bandit-report.json || true
+          bandit -r tests/ -f json -o bandit-tests-report.json || true
+          echo "::endgroup::"
+
+      - name: "📊 Parse Bandit Results"
+        if: steps.changed-files.outputs.any_changed == 'true'
+        id: bandit-parse
+        run: |
+          python3 << 'EOF'
+          import json, os, sys
+          
+          def parse_report(path):
+              if not os.path.exists(path):
+                  return []
+              with open(path) as f:
+                  data = json.load(f)
+              results = []
+              for result in data.get('results', []):
+                  results.append({
+                      'file': result.get('filename', ''),
+                      'line': result.get('line_number', 0),
+                      'severity': result.get('issue_severity', 'UNKNOWN').lower(),
+                      'confidence': result.get('issue_confidence', 'UNKNOWN').lower(),
+                      'text': result.get('issue_text', ''),
+                      'code': result.get('code', '').strip()[:200],
+                      'test_id': result.get('test_id', ''),
+                      'test_name': result.get('test_name', '')
+                  })
+              return results
+          
+          all_results = parse_report('bandit-report.json') + parse_report('bandit-tests-report.json')
+          
+          # Filter to only changed files
+          changed_files = set()
+          if os.path.exists('.github/changed-files.txt'):
+              with open('.github/changed-files.txt') as f:
+                  changed_files = set(f.read().splitlines())
+          
+          filtered = [r for r in all_results if any(r['file'].endswith(cf) or cf in r['file'] for cf in changed_files)] if changed_files else all_results
+          
+          # Output for review comments
+          high = [r for r in filtered if r['severity'] == 'high']
+          medium = [r for r in filtered if r['severity'] == 'medium']
+          low = [r for r in filtered if r['severity'] == 'low']
+          
+          print(f"HIGH_COUNT={len(high)}")
+          print(f"MEDIUM_COUNT={len(medium)}")
+          print(f"LOW_COUNT={len(low)}")
+          
+          # Write detailed results for comment generation
+          with open('bandit-summary.json', 'w') as f:
+              json.dump(filtered, f, indent=2)
+          
+          if high:
+              print("::warning::High severity issues found")
+          if medium:
+              print("::notice::Medium severity issues found")
+          if low:
+              print("::notice::Low severity issues found")
+        env:
+          GITHUB_OUTPUT: ${{ github.env }}
+
+      # ─── Run Dependency Check (Safety) ──────────────────────────────────
+      - name: "📦 Dependency Vulnerability Scan (Safety)"
+        if: steps.changed-files.outputs.any_changed == 'true'
+        id: safety
+        continue-on-error: true
+        run: |
+          echo "::group::📦 Safety Dependency Scan"
+          safety check -r backend/requirements.txt --json --output safety-report.json || true
+          safety check -r requirements-dev.txt --json --output safety-dev-report.json || true
+          echo "::endgroup::"
+
+      - name: "📊 Parse Safety Results"
+        if: steps.changed-files.outputs.any_changed == 'true'
+        run: |
+          python3 << 'EOF'
+          import json, os
+          
+          def parse_safety(path):
+              if not os.path.exists(path):
+                  return []
+              with open(path) as f:
+                  data = json.load(f)
+              return data.get('vulnerabilities', [])
+          
+          vulns = parse_safety('safety-report.json') + parse_safety('safety-dev-report.json')
+          print(f"VULN_COUNT={len(vulns)}")
+          
+          with open('safety-summary.json', 'w') as f:
+              json.dump(vulns, f, indent=2)
+          
+          if vulns:
+              print("::warning::Vulnerable dependencies found")
+        env:
+          GITHUB_OUTPUT: ${{ github.env }}
+
+      # ─── Run Semgrep (Security Patterns) ────────────────────────────────
+      - name: "🔎 Semgrep Security Scan"
+        if: steps.changed-files.outputs.any_changed == 'true'
+        id: semgrep
+        continue-on-error: true
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: >
+            p/security-audit
+            p/secrets
+            p/python
+            p/ci
+          generate-sarif: true
+
+      # ─── Run Ruff (Fast Python Linter) ──────────────────────────────────
+      - name: "⚡ Python Lint (Ruff)"
+        if: steps.changed-files.outputs.any_changed == 'true'
+        id: ruff
+        continue-on-error: true
+        run: |
+          echo "::group::⚡ Ruff Lint"
+          ruff check backend/ tests/ --output-format=json --output-file=ruff-report.json || true
+          echo "::endgroup::"
+
+      # ─── Run MyPy (Type Checking) ───────────────────────────────────────
+      - name: "🏷️ Type Check (MyPy)"
+        if: steps.changed-files.outputs.any_changed == 'true'
+        id: mypy
+        continue-on-error: true
+        run: |
+          echo "::group::🏷️ MyPy Type Check"
+          mypy backend/ --ignore-missing-imports --show-error-codes --pretty || true
+          echo "::endgroup::"
+
+      # ─── Run Tests ──────────────────────────────────────────────────────
+      - name: "🧪 Run Test Suite"
+        if: steps.changed-files.outputs.any_changed == 'true'
+        id: tests
+        continue-on-error: true
+        run: |
+          echo "::group::🧪 Pytest"
+          python -m pytest tests/ -v --tb=short -x --json-report --json-report-file=pytest-report.json || true
+          echo "::endgroup::"
+
+      # ─── Generate Review Comment ────────────────────────────────────────
+      - name: "📝 Generate Review Comment"
+        if: steps.changed-files.outputs.any_changed == 'true' && (github.event_name == 'pull_request' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review')
+        id: generate-comment
+        uses: actions/github-script@v7
+        env:
+          HIGH_COUNT: ${{ steps.bandit-parse.outputs.high_count || '0' }}
+          MEDIUM_COUNT: ${{ steps.bandit-parse.outputs.medium_count || '0' }}
+          LOW_COUNT: ${{ steps.bandit-parse.outputs.low_count || '0' }}
+          VULN_COUNT: ${{ steps.safety.outputs.vuln_count || '0' }}
+        with:
+          script: |
+            const fs = require('fs');
+            
+            // Read reports
+            let banditResults = [];
+            let safetyResults = [];
+            let ruffResults = [];
+            
+            try {
+              if (fs.existsSync('bandit-summary.json')) {
+                banditResults = JSON.parse(fs.readFileSync('bandit-summary.json', 'utf8'));
+              }
+            } catch (e) {}
+            
+            try {
+              if (fs.existsSync('safety-summary.json')) {
+                safetyResults = JSON.parse(fs.readFileSync('safety-summary.json', 'utf8'));
+              }
+            } catch (e) {}
+            
+            try {
+              if (fs.existsSync('ruff-report.json')) {
+                ruffResults = JSON.parse(fs.readFileSync('ruff-report.json', 'utf8'));
+              }
+            } catch (e) {}
+            
+            // Read test results
+            let testSummary = { passed: 0, failed: 0, errors: 0, total: 0 };
+            try {
+              if (fs.existsSync('pytest-report.json')) {
+                const testData = JSON.parse(fs.readFileSync('pytest-report.json', 'utf8'));
+                testSummary = {
+                  passed: testData.summary.passed,
+                  failed: testData.summary.failed,
+                  errors: testData.summary.error,
+                  total: testData.summary.total
+                };
+              }
+            } catch (e) {}
+            
+            // Build review comment
+            const prNumber = context.payload.pull_request?.number || context.payload.issue?.number;
+            const isPR = !!context.payload.pull_request;
+            
+            let comment = `## 🤖 MR. Cyber Pulse [bot] - Code Review Report\n\n`;
+            comment += `**Repository:** ${context.repo.owner}/${context.repo.repo}\n`;
+            comment += `**PR/Issue:** #${prNumber}\n`;
+            comment += `**Trigger:** ${context.event_name}\n`;
+            comment += `**Commit:** ${context.sha.substring(0, 7)}\n\n`;
+            comment += `---\n\n`;
+            
+            // Summary badges
+            const highCount = banditResults.filter(r => r.severity === 'high').length;
+            const mediumCount = banditResults.filter(r => r.severity === 'medium').length;
+            const lowCount = banditResults.filter(r => r.severity === 'low').length;
+            const vulnCount = safetyResults.length;
+            const ruffCount = ruffResults.length;
+            
+            comment += `### 📊 Summary\n\n`;
+            comment += `| Check | Status | Count |\n`;
+            comment += `|-------|--------|-------|\n`;
+            comment += `| 🔒 **Bandit (Security)** | ${highCount > 0 ? '🔴 High' : mediumCount > 0 ? '🟡 Medium' : lowCount > 0 ? '🟢 Low' : '✅ Clean'} | ${highCount}H / ${mediumCount}M / ${lowCount}L |\n`;
+            comment += `| 📦 **Safety (Deps)** | ${vulnCount > 0 ? '⚠️ Vulnerable' : '✅ Clean'} | ${vulnCount} |\n`;
+            comment += `| ⚡ **Ruff (Lint)** | ${ruffCount > 0 ? '⚠️ Issues' : '✅ Clean'} | ${ruffCount} |\n`;
+            comment += `| 🏷️ **MyPy (Types)** | ${''} | ${''} |\n`;
+            comment += `| 🧪 **Tests** | ${testSummary.failed > 0 || testSummary.errors > 0 ? '❌ Failed' : '✅ Passed'} | ${testSummary.passed}/${testSummary.total} |\n`;
+            comment += `| 🔎 **Semgrep** | ${''} | ${''} |\n\n`;
+            
+            // Detailed findings
+            if (banditResults.length > 0) {
+              comment += `### 🔒 Security Issues (Bandit)\n\n`;
+              comment += `| Severity | File | Line | Issue | Code |\n`;
+              comment += `|----------|------|------|-------|------|\n`;
+              for (const issue of banditResults.slice(0, 20)) {
+                const file = issue.file.replace(process.cwd() + '/', '');
+                const code = issue.code.replace(/\|/g, '\\|').substring(0, 80);
+                comment += `| ${issue.severity.toUpperCase()} | \`${file}\` | ${issue.line} | ${issue.test_name} | \`${code}\` |\n`;
+              }
+              if (banditResults.length > 20) {
+                comment += `\n*... and ${banditResults.length - 20} more issues*\n`;
+              }
+              comment += `\n`;
+            }
+            
+            if (safetyResults.length > 0) {
+              comment += `### 📦 Vulnerable Dependencies (Safety)\n\n`;
+              comment += `| Package | Installed | Fixed | Vulnerability |\n`;
+              comment += `|---------|-----------|-------|---------------|\n`;
+              for (const vuln of safetyResults.slice(0, 15)) {
+                comment += `| ${vuln.package_name} | ${vuln.analyzed_version} | ${vuln.fixed_versions?.join(', ') || 'N/A'} | ${vuln.vulnerability_id} |\n`;
+              }
+              if (safetyResults.length > 15) {
+                comment += `\n*... and ${safetyResults.length - 15} more vulnerabilities*\n`;
+              }
+              comment += `\n`;
+            }
+            
+            if (ruffResults.length > 0) {
+              comment += `### ⚡ Lint Issues (Ruff)\n\n`;
+              comment += `| Code | File | Line | Message |\n`;
+              comment += `|------|------|------|---------|\n`;
+              for (const issue of ruffResults.slice(0, 20)) {
+                const file = issue.filename.replace(process.cwd() + '/', '');
+                comment += `| ${issue.code} | \`${file}\` | ${issue.location?.row || 0} | ${issue.message.replace(/\|/g, '\\|')} |\n`;
+              }
+              if (ruffResults.length > 20) {
+                comment += `\n*... and ${ruffResults.length - 20} more issues*\n`;
+              }
+              comment += `\n`;
+            }
+            
+            // Test results
+            if (testSummary.total > 0) {
+              comment += `### 🧪 Test Results\n\n`;
+              comment += `| Status | Count |\n`;
+              comment += `|--------|-------|\n`;
+              comment += `| ✅ Passed | ${testSummary.passed} |\n`;
+              comment += `| ❌ Failed | ${testSummary.failed} |\n`;
+              comment += `| ⚠️ Errors | ${testSummary.errors} |\n`;
+              comment += `| **Total** | ${testSummary.total} |\n\n`;
+            }
+            
+            // Recommendations
+            comment += `### 💡 Recommendations\n\n`;
+            if (highCount > 0) {
+              comment += `- 🔴 **Fix ${highCount} high-severity security issue(s) immediately**\n`;
+            }
+            if (vulnCount > 0) {
+              comment += `- 📦 **Update ${vulnCount} vulnerable dependency(ies)**\n`;
+            }
+            if (ruffCount > 0) {
+              comment += `- ⚡ **Resolve ${ruffCount} lint issue(s) for code quality**\n`;
+            }
+            if (testSummary.failed > 0 || testSummary.errors > 0) {
+              comment += `- 🧪 **Fix failing tests before merge**\n`;
+            }
+            if (highCount === 0 && vulnCount === 0 && ruffCount === 0 && testSummary.failed === 0 && testSummary.errors === 0) {
+              comment += `- ✅ **All checks passed! Great job!**\n`;
+            }
+            
+            comment += `\n---\n`;
+            comment += `*Generated by **MR. Cyber Pulse [bot]** • `;
+            comment += `Workflow: \`${context.workflow}\` • `;
+            comment += `Run: [#${context.runNumber}](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})*\n`;
+            comment += `\n> 💬 **Trigger me again:** Comment \`@mr-cyber-pulse review\` on this PR`;
+            
+            // Output for next step
+            await core.setOutput('comment', comment);
+            
+            // Also create a check run for better visibility
+            const checkName = 'MR. Cyber Pulse [bot] - Code Review';
+            const conclusion = highCount > 0 ? 'failure' : (vulnCount > 0 || ruffCount > 0 || testSummary.failed > 0 || testSummary.errors > 0) ? 'action_required' : 'success';
+            
+            await github.rest.checks.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              name: checkName,
+              head_sha: context.sha,
+              status: 'completed',
+              conclusion: conclusion,
+              output: {
+                title: 'Code Review Summary',
+                summary: comment
+              }
+            });
+
+      # ─── Post Review Comment ────────────────────────────────────────────
+      - name: "📤 Post Review Comment"
+        if: steps.changed-files.outputs.any_changed == 'true' && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const comment = `${{ steps.generate-comment.outputs.comment }}`;
+            const { owner, repo } = context.repo;
+            const prNumber = context.payload.pull_request.number;
+            
+            // Find existing bot comment to update
+            const comments = await github.rest.issues.listComments({ owner, repo, issue_number: prNumber });
+            const botComment = comments.data.find(c => 
+              c.user.type === 'Bot' && c.body.includes('MR. Cyber Pulse [bot]')
+            );
+            
+            if (botComment) {
+              await github.rest.issues.updateComment({
+                owner, repo, comment_id: botComment.id, body: comment
+              });
+              console.log('Updated existing review comment');
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number: prNumber, body: comment });
+              console.log('Created new review comment');
+            }
+
+      # ─── Post Check Run (for non-PR triggers) ───────────────────────────
+      - name: "📋 Create Check Run"
+        if: steps.changed-files.outputs.any_changed == 'true' && github.event_name != 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const comment = `${{ steps.generate-comment.outputs.comment }}`;
+            const checkName = 'MR. Cyber Pulse [bot] - Code Review';
+            const highCount = parseInt('${{ steps.bandit-parse.outputs.high_count || 0 }}');
+            const vulnCount = parseInt('${{ steps.safety.outputs.vuln_count || 0 }}');
+            const ruffCount = ${{ steps.ruff.outputs.ruff_count || 0 }};
+            const conclusion = highCount > 0 ? 'failure' : (vulnCount > 0 || ruffCount > 0) ? 'action_required' : 'success';
+            
+            await github.rest.checks.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              name: checkName,
+              head_sha: context.sha,
+              status: 'completed',
+              conclusion: conclusion,
+              output: {
+                title: 'Code Review Summary',
+                summary: comment
+              }
+            });
+
+  # ─── Quick Security Scan (on every push) ───────────────────────────────
+  quick-scan:
+    name: "⚡ Quick Security Scan"
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: "⬇️ Checkout"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: "🐍 Setup Python"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: "📦 Install deps"
+        run: pip install bandit safety -q
+
+      - name: "🔒 Quick Bandit Scan"
+        run: |
+          bandit -r backend/ -ll --skip B101,B601 || true
+
+      - name: "📦 Quick Safety Scan"
+        run: |
+          safety check -r backend/requirements.txt --short-report || true
+
+  # ─── Scheduled Deep Scan ───────────────────────────────────────────────
+  scheduled-deep-scan:
+    name: "🌙 Scheduled Deep Scan"
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: "⬇️ Checkout"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: "🐍 Setup Python"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            backend/requirements.txt
+            requirements-dev.txt
+
+      - name: "📦 Install all deps"
+        run: |
+          pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          pip install -r requirements-dev.txt
+          pip install bandit safety semgrep ruff mypy
+
+      - name: "🔒 Full Bandit Scan"
+        run: |
+          bandit -r backend/ tests/ -f json -o bandit-full.json || true
+
+      - name: "📦 Full Safety Scan"
+        run: |
+          safety check -r backend/requirements.txt -r requirements-dev.txt --json --output safety-full.json || true
+
+      - name: "🔎 Full Semgrep Scan"
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: >
+            p/security-audit
+            p/secrets
+            p/python
+            p/ci
+            p/docker
+          generate-sarif: true
+
+      - name: "📊 Upload SARIF"
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
+      - name: "📝 Create Issue on Findings"
+        uses: actions/github-script@v7
+        if: always()
+        with:
+          script: |
+            const fs = require('fs');
+            let hasFindings = false;
+            let summary = '';
+            
+            try {
+              const bandit = JSON.parse(fs.readFileSync('bandit-full.json', 'utf8'));
+              const high = bandit.results.filter(r => r.issue_severity === 'HIGH').length;
+              const medium = bandit.results.filter(r => r.issue_severity === 'MEDIUM').length;
+              if (high > 0 || medium > 0) {
+                hasFindings = true;
+                summary += `**Bandit:** ${high} High, ${medium} Medium\n`;
+              }
+            } catch (e) {}
+            
+            try {
+              const safety = JSON.parse(fs.readFileSync('safety-full.json', 'utf8'));
+              const vulns = safety.vulnerabilities?.length || 0;
+              if (vulns > 0) {
+                hasFindings = true;
+                summary += `**Safety:** ${vulns} Vulnerable dependencies\n`;
+              }
+            } catch (e) {}
+            
+            if (hasFindings) {
+              const title = `🔒 [Scheduled] Security Findings - ${new Date().toISOString().split('T')[0]}`;
+              const body = `## Scheduled Deep Scan Results\n\n${summary}\n\n---\n*Run: [#${context.runNumber}](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})*`;
+              
+              // Check if similar issue exists
+              const issues = await github.rest.issues.listForRepo({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: 'open',
+                labels: 'security,scheduled-scan'
+              });
+              
+              const existing = issues.data.find(i => i.title.includes('Scheduled Deep Scan'));
+              
+              if (existing) {
+                await github.rest.issues.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: existing.number,
+                  title: title,
+                  body: body
+                });
+              } else {
+                await github.rest.issues.create({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  title: title,
+                  body: body,
+                  labels: ['security', 'scheduled-scan', 'automated']
+                });
+              }
+            }

@@ -14,12 +14,13 @@ networks you own or are explicitly authorized to assess.
 [![Stars](https://img.shields.io/github/stars/mrcyberharsh/iot-hunter?style=flat-square&logo=github&labelColor=0D1117&color=2F81F7)](https://github.com/mrcyberharsh/iot-hunter/stargazers)
 [![Forks](https://img.shields.io/github/forks/mrcyberharsh/iot-hunter?style=flat-square&logo=github&labelColor=0D1117&color=2F81F7)](https://github.com/mrcyberharsh/iot-hunter/forks)
 [![Issues](https://img.shields.io/github/issues/mrcyberharsh/iot-hunter?style=flat-square&logo=github&labelColor=0D1117&color=2F81F7)](https://github.com/mrcyberharsh/iot-hunter/issues)
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub_Sponsors-ea4aaa?style=flat-square&logo=github)](https://github.com/sponsors/mrcyberharsh)
 
 <a href="https://opensourcesecurityindex.io/" target="_blank" rel="noopener">
   <img src="https://opensourcesecurityindex.io/badge.svg" alt="Open Source Security Index" width="200" />
 </a>
 
-[Features](#-what-it-does) · [Quick start](#-quick-start) · [Dashboard](#-run-the-web-dashboard) · [CLI](#-cli-and-desktop-modes) · [API](#api-reference) · [Security](#-configuration-and-data-protection) · [Contributing](#contributing)
+[Features](#-what-it-does) · [Quick start](#-quick-start) · [Dashboard](#-run-the-web-dashboard) · [CLI](#-cli-and-desktop-modes) · [API](#api-reference) · [Security](#-configuration-and-data-protection) · [Contributing](#contributing) · [Sponsor](#-sponsor)
 
 </div>
 
@@ -290,6 +291,37 @@ IP addresses, packet captures, or credentials in public issues.
 - [Good first issues](https://github.com/mrcyberharsh/iot-hunter/labels/good%20first%20issue)
 - [Open an issue](https://github.com/mrcyberharsh/iot-hunter/issues)
 - [Browse pull requests](https://github.com/mrcyberharsh/iot-hunter/pulls)
+
+## ❤️ Sponsor
+
+**IoT Hunter** is maintained by **MR. Cyber Pulse** — a solo founder building
+defensive IoT security tools for Indian SMBs (CERT-In, DPDP compliance).
+
+If you find IoT Hunter valuable, please consider sponsoring its development:
+
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub_Sponsors-ea4aaa?style=for-the-badge&logo=github)](https://github.com/sponsors/mrcyberharsh)
+[![Sponsor Details](https://img.shields.io/badge/View-SPONSORS.md-0D1117?style=for-the-badge)](SPONSORS.md)
+
+### Sponsorship Tiers
+
+| Tier | Monthly | Benefits |
+|------|---------|----------|
+| ☕ **Coffee** | $5 | Thanks in README, Discord role |
+| 🛡️ **Defender** | $25 | Early access, priority triage, monthly updates |
+| 🏢 **Guardian** | $100 | Logo in README, direct maintainer access |
+| 🌟 **Patron** | $500 | Feature voting, custom integration support |
+
+**Corporate plans** available — contact `manager.prachi@zohomail.in`
+
+### Other Ways to Support
+
+- ⭐ Star the repo
+- 🐛 Report bugs
+- 📝 Improve docs
+- 🔀 Submit PRs
+- 🗣️ Share with others
+
+---
 
 ## License and credits
 

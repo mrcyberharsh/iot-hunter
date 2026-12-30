@@ -1,0 +1,69 @@
+IoT Hunter
+Copyright (C) 2026 MR Cyber Pulse
+
+This product includes software developed by MR Cyber Pulse
+(https://mrcyberpulse.com / https://github.com/mrcyberpulse).
+
+----------------------------------------
+Third-Party Components
+----------------------------------------
+
+This software includes or bundles the following third-party components
+under their respective licenses:
+
+* Python Standard Library - PSF License
+* FastAPI - MIT License (https://github.com/tiangolo/fastapi)
+* Uvicorn - BSD-3-Clause (https://github.com/encode/uvicorn)
+* Pydantic - MIT License (https://github.com/pydantic/pydantic)
+* SQLAlchemy - MIT License (https://github.com/sqlalchemy/sqlalchemy)
+* Alembic - MIT License (https://github.com/sqlalchemy/alembic)
+* Redis-py - MIT License (https://github.com/redis/redis-py)
+* Click - BSD-3-Clause (https://github.com/pallets/click)
+* Rich - MIT License (https://github.com/Textualize/rich)
+* PyYAML - MIT License (https://github.com/yaml/pyyaml)
+* python-nmap - GPL-3.0-only (https://github.com/savonet/python-nmap)
+* Scapy - GPL-2.0-only (https://github.com/secdev/scapy)
+* Requests - Apache-2.0 (https://github.com/psf/requests)
+* aiohttp - Apache-2.0 (https://github.com/aio-libs/aiohttp)
+* Pillow - HPND (https://github.com/python-pillow/Pillow)
+* ReportLab - BSD-3-Clause (https://github.com/RptLab/ReportLab)
+* Jinja2 - BSD-3-Clause (https://github.com/pallets/jinja)
+* Cryptography - Apache-2.0/BSD-3-Clause (https://github.com/pyca/cryptography)
+* bcrypt - Apache-2.0 (https://github.com/pyca/bcrypt)
+* python-jose - MIT License (https://github.com/mpdavis/python-jose)
+* Passlib - BSD-3-Clause (https://github.com/passlib/passlib)
+* email-validator - Apache-2.0 (https://github.com/JoshData/python-email-validator)
+* Typer - MIT License (https://github.com/fastapi/typer)
+
+----------------------------------------
+Firmware Analysis Components
+----------------------------------------
+
+The firmware analysis module may invoke the following external tools
+when available on the system (not bundled):
+
+* binwalk - MIT License (https://github.com/ReFirmLabs/binwalk)
+* unsquashfs (squashfs-tools) - GPL-2.0+
+* strings (binutils) - GPL-3.0+
+* bubblewrap - LGPL-2.1+ (https://github.com/containers/bubblewrap)
+
+These tools are executed as separate processes and are not linked
+into the IoT Hunter binary. Their licenses do not affect the
+licensing of IoT Hunter itself.
+
+----------------------------------------
+Trademarks
+----------------------------------------
+
+"IoT Hunter" and "MR Cyber Pulse" are trademarks of MR Cyber Pulse.
+Use of these marks in marketing or distribution requires written
+permission per the AGPL-3.0 Additional Terms in LICENSE.
+
+----------------------------------------
+Contact
+----------------------------------------
+
+MR Cyber Pulse
+Email: manager.prachi@zohomail.in
+GitHub: https://github.com/mrcyberpulse
+Website: https://mrcyberpulse.com

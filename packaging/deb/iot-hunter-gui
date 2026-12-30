@@ -2,4 +2,7 @@
 # SPDX-FileCopyrightText: 2026 MR Cyber Pulse
 # SPDX-License-Identifier: AGPL-3.0-or-later
 set -eu
-APP_DIR=/usr/lib/iot-hunter
+export APP_DIR=/usr/lib/iot-hunter
+PYTHONPATH="$APP_DIR/backend:$APP_DIR/vendor${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH
+exec python3 "$APP_DIR/backend/gui.py" "$@"

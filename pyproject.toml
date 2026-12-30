@@ -1,1 +1,174 @@
-W2J1aWxkLXN5c3RlbV0KcmVxdWlyZXMgPSBbInNldHVwdG9vbHM+PTY4LjAiLCAid2hlZWwiXQpidWlsZC1iYWNrZW5kID0gInNldHVwdG9vbHMuYnVpbGRfbWV0YSIKCltwcm9qZWN0XQpuYW1lID0gImlvdC1odW50ZXIiCnZlcnNpb24gPSAiMC4xLjAiCmRlc2NyaXB0aW9uID0gIkRlZmVuc2l2ZSBJb1QgbmV0d29yayBzY2FubmVyIGFuZCBmaXJtd2FyZSBzZWNyZXQgYW5hbHl6ZXIiCnJlYWRtZSA9ICJSZWFkbWUubWQiCnJlcXVpcmVzLXB5dGhvbiA9ICI+PTMuMTEiCmxpY2Vuc2UgPSAiQUdQTC0zLjAtb3ItbGF0ZXIiCmxpY2Vuc2UtZmlsZXMgPSBbIkxJQ0VOU0UiLCAiTk9USUNFIl0KYXV0aG9ycyA9IFsKICAgIHtuYW1lID0gIkhhcnNoIFNhaW5pIiwgZW1haWwgPSAiY3liZXIuaDRyc2hAem9ob21haWwuaW4ifSwKICAgIHtuYW1lID0gIk1SIEN5YmVyIFB1bHNlIiwgZW1haWwgPSAibWFuYWdlci5wcmFjaGlAem9ob21haWwuaW4ifSwKXQptYWludGFpbmVycyA9IFsKICAgIHtuYW1lID0gIk1SIEN5YmVyIFB1bHNlIiwgZW1haWwgPSAibWFuYWdlci5wcmFjaGlAem9ob21haWwuaW4ifSwKXQprZXl3b3JkcyA9IFsKICAgICJpb3QiLAogICAgInNlY3VyaXR5IiwKICAgICJzY2FubmVyIiwKICAgICJmaXJtd2FyZSIsCiAgICAidnVsbmVyYWJpbGl0eSIsCiAgICAibmV0d29yayIsCiAgICAicGVudGVzdGluZyIsCiAgICAiZGVmZW5zaXZlIiwKXQpjbGFzc2lmaWVycyA9IFsKICAgICJEZXZlbG9wbWVudCBTdGF0dXMgOjogNCAtIEJldGEiLAogICAgIkVudmlyb25tZW50IDo6IENvbnNvbGUiLAogICAgIkVudmlyb25tZW50IDo6IFdlYiBFbnZpcm9ubWVudCIsCiAgICAiRnJhbWV3b3JrIDo6IEZhc3RBUEkiLAogICAgIkludGVuZGVkIEF1ZGllbmNlIDo6IERldmVsb3BlcnMiLAogICAgIkludGVuZGVkIEF1ZGllbmNlIDo6IEluZm9ybWF0aW9uIFRlY2hub2xvZ3kiLAogICAgIkludGVuZGVkIEF1ZGllbmNlIDo6IFN5c3RlbSBBZG1pbmlzdHJhdG9ycyIsCiAgICAiTGljZW5zZSA6OiBPU0kgQXBwcm92ZWQgOjogR05VIEFmZmVybyBHZW5lcmFsIFB1YmxpYyBMaWNlbnNlIHYzIG9yIGxhdGVyIChBR1BMdjMrKSIsCiAgICAiT3BlcmF0aW5nIFN5c3RlbSA6OiBQT1NJWCA6OiBMaW51eCIsCiAgICAiT3BlcmF0aW5nIFN5c3RlbSA6OiBNYWNPUyIsCiAgICAiUHJvZ3JhbW1pbmcgTGFuZ3VhZ2UgOjogUHl0aG9uIDo6IDMiLAogICAgIlByb2dyYW1taW5nIExhbmd1YWdlIDo6IFB5dGhvbiA6OiAzLjExIiwKICAgICJQcm9ncmFtbWluZyBMYW5ndWFnZSA6OiBQeXRob24gOjogMy4xMiIsCiAgICAiVG9waWMgOjogU2VjdXJpdHkiLAogICAgIlRvcGljIDo6IFN5c3RlbSA6OiBOZXR3b3JraW5nIDo6IE1vbml0b3JpbmciLAogICAgIlRvcGljIDo6IFV0aWxpdGllcyIsCl0KIyBQcm9qZWN0IFVSTHMgYXMgYSByZWd1bGFyIHRhYmxlIChub3QgaW5saW5lKQpbcHJvamVjdC51cmxzXQpIb21lcGFnZSA9ICJodHRwczovL2dpdGh1Yi5jb20vbXJjeWJlcmhhcnNoL2lvdC1odW50ZXIiClJlcG9zaXRvcnkgPSAiaHR0cHM6Ly9naXRodWIuY29tL21yY3liZXJoYXJzaC9pb3QtaHVudGVyIgpJc3N1ZXMgPSAiaHR0cHM6Ly9naXRodWIuY29tL21yY3libWVyaGFyc2gvaW90LWh1bnRlci9pc3N1ZXMiCkRvY3VtZW50YXRpb24gPSAiaHR0cHM6Ly9naXRodWIuY29tL21yY3liZXJoYXJzaC9pb3QtaHVudGVyI3JlYWRtZSIKQ2hhbmdlbG9nID0gImh0dHBzOi8vZ2l0aHViLmNvbS9tcmN5YmVyaGFyc2gvaW90LWh1bnRlci9yZWxlYXNlcyIKRnVuZGluZyA9ICJodHRwczovL2dpdGh1Yi5jb20vc3BvbnNvcnMvbXJjeWJlcmhhcnNoIiRlcGVuZGVuY2llcyA9IFsKICAgICJmYXN0YXBpPj0wLjEwOS4wLDwxLjAiLAogICAgInV2aWNvcm5bc3RhbmRhcmRdPj0wLjI3LjAsPDEuMCIsCiAgICAicHlkYW50aWM+PTIuNS4wLDwzLjAiLAogICAgInB5ZGFudGljLXNldHRpbmdzPj0yLjEuMCw8My4wIiwKICAgICJzcWxhbGNoZW15Pj0yLjAuMCw8My4wIiwKICAgICJhbGVtYmljPj0xLjEzLjAsPDIuMCIsCiAgICAicmVkaXM+PTUuMC4wLDw2LjAiLAogICAgImNsaWNrPj04LjEuMCw8OS4wIiwKICAgICJyaWNoPj0xMy43LjAsPDE0LjAiLAogICAgInB5eWFtbD49Ni4wLjAsPDcuMCIsCiAgICAicHl0aG9uLW5tYXA+PTAuNy4xLDwxLjAiLAogICAgInNjYXB5Pj0yLjUuMCw8My4wIiwKICAgICJyZXF1ZXN0cz49Mi4zMS4wLDwzLjAiLAogICAgImFpb2h0dHA+PTMuOS4wLDw0LjAiLAogICAgInBpbGxvdz49MTAuMC4wLDwxMS4wIiwKICAgICJyZXBvcnRsYWI+PTQuMC4wLDw1LjAiLAogICAgImppbmphMj49My4xLjAsPDQuMCIsCiAgICAiY3J5cHRvZ3JhcGh5Pj00Mi4wLjAsPDUuMCIsCiAgICAiYmNyeXB0Pj00LjEuMCw8NS4wIiwKICAgICJweXRob24tam9zZVtjcnlwdG9ncmFwaHldPj0zLjMuMCw8NC4wIiwKICAgICJwYXNzbGliW2JjcnlwdF0+PTEuNy40LDwyLjAiLAogICAgImVtYWlsLXZhbGlkYXRvcj49Mi4xLjAsPDMuMCIsCiAgICAidHlwZXI+PTAuOS4wLDwxLjAiLApdCgpbcHJvamVjdC5vcHRpb25hbC1kZXBlbmRlbmNpZXNdCmRldiA9IFsKICAgICJweXRlc3Q+PTguMC4wLDw5LjAiLAogICAgInB5dGVzdC1jb3Y+PTQuMS4wLDw4LjAiLAogICAgInB5dGVzdC1qc29uLXJlcG9ydD49MS41LjAiLAogICAgInJ1ZmY+PTAuMy4wIiwKICAgICJiYW5kaXQ+PTEuNy4wIiwKICAgICJwaXAtYXVkaXQ+PTIuNy4wIiwKICAgICJteXB5Pj0xLjguMCIsCiAgICAidHlwZXMtcmVxdWVzdHM+PTIuMzEuMCIsCiAgICAidHlwZXMtcHl5YW1sPj02LjAuMCIsCl0KZG9jcyA9IFsKICAgICJta2RvY3MtbWF0ZXJpYWw+PTkuNS4wIiwKICAgICJta2RvY3N0cmluZ3NbcHl0aG9uXT49MS4yLjAiLApdCgpbcHJvamVjdC5lbnRyeS1wb2ludHNdCmNvbnNvbGVfc2NyaXB0cyA9IFsKICAgICJpb3QtaHVudGVyID0gYmFja2VuZC5pb3RfaHVudGVyOm1haW4iLAogICAgImlvdC1odW50ZXItd2ViID0gYmFja2VuZC53ZWJhcHA6bWFpbiIsCiAgICAiaW90LWh1bnRlci1ndWkgPSBiYWNrZW5kLmd1aTptYWluIiwKXQpndWlfc2NyaXB0cyA9IFsKICAgICJpb3QtaHVudGVyLWd1aSA9IGJhY2tlbmQuZ3VpOm1haW4iLApdCgpbdG9vbC5zZXR1cHRvb2xzLnBhY2thZ2VzLmZpbmRdCndoZXJlID0gWyIuIl0KaW5jbHVkZSA9IFsiYmFja2VuZCoiLCAiZnJvbnRlbmQqIiwgIm1vZHVsZXMqIiwgInRlc3RzKiJdCgpbdG9vbC5zZXR1cHRvb2xzLnBhY2thZ2UtZGF0YV0KImJhY2tlbmQiID0gWyIuLi9mcm9udGVuZC9hc3NldHMvKiIsICIuLi9mcm9udGVuZC9pbmRleC5odG1sIiwgIm1vZHVsZXMvZGF0YS8qIl0KIm1vZHVsZXMiID0gWyJkYXRhLyoiXQoKW3Rvb2wucnVmZl0KbGluZS1sZW5ndGggPSAxMDAKdGFyZ2V0LXZlcnNpb24gPSAicHkzMTEiCnNyYyA9IFsiYmFja2VuZCIsICJtb2R1bGVzIiwgInRlc3RzIl0KZXhjbHVkZSA9IFsKICAgICIudmVudiIsCiAgICAiZGlzdCIsCiAgICAiYnVpbGQiLAogICAgIiouZWdnLWluZm8iLAogICAgIl9fcHljYWNoZV9fIiwKICAgICIucHl0ZXN0X2NhY2hlIiwKICAgICIubXlweV9jYWNoZSIsCl0Kc2VsZWN0ID0gWwogICAgIkUiLAogICAgIlciLAogICAgIkYiLAogICAgIkkiLAogICAgIlVQIiwKICAgICJCIiwKICAgICJDNCIsCiAgICAiU0lNIiwKICAgICJUMjAiLApdCmlnbm9yZSA9IFsKICAgICJTMTAxIiwKICAgICJCMDA4IiwKICAgICJUMjAxIiwKXQoKW3Rvb2wucnVmZi5mb3JtYXRdCnF1b3RlLXN0eWxlID0gImRvdWJsZSIKaW5kZW50LXN0eWxlID0gInNwYWNlIgpza2lwLW1hZ2ljLXRyYWlsaW5nLWNvbW1hID0gZmFsc2UKClt0b29sLmJhbmRpdF0KZXhjbHVkZV9kaXJzID0gWyJ0ZXN0cyIsICIudmVudiIsICJkaXN0IiwgImJ1aWxkIl0Kc2tpcHMgPSBbIkIxMDEiLCAiQjYwMSJdCgpbdG9vbC5teXB5XQpweXRob25fdmVyc2lvbiA9ICIzLjExIgp3YXJuX3JldHVybl9hbnkgPSB0cnVlCndhcm5fdW51c2VkX2NvbmZpZ3MgPSB0cnVlCmRpc2FsbG93X3VudHlwZWRfZGVmcyA9IGZhbHNlCmlnbm9yZV9taXNzaW5nX2ltcG9ydHMgPSB0cnVlCm5hbWVzcGFjZV9wYWNrYWdlcyA9IHRydWUKClt0b29sLnB5dGVzdC5pbmlfb3B0aW9uc10KdGVzdHBhdGhzID0gWyJ0ZXN0cyJdCnB5dGhvbl9maWxlcyA9IFsidGVzdF8qLnB5Il0KcHl0aG9uX2NsYXNzZXMgPSBbIlRlc3QqIl0KcHl0aG9uX2Z1bmN0aW9ucyA9IFsidGVzdF8qIl0KYWRkb3B0cyA9ICItdiAtLXRiPXNob3J0IC0tc3RyaWN0LW1hcmtlcnMiCm1hcmtlcnMgPSBbCiAgICAidW5pdDogVW5pdCB0ZXN0cyIsCiAgICAiaW50ZWdyYXRpb246IEludGVncmF0aW9uIHRlc3RzIiwKICAgICJzbG93OiBTbG93IHRlc3RzIiwKXQo=
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iot-hunter"
+version = "0.1.0"
+description = "Defensive IoT network scanner and firmware secret analyzer"
+readme = "Readme.md"
+requires-python = ">=3.11"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE", "NOTICE"]
+authors = [
+    {name = "Harsh Saini", email = "cyber.h4rsh@zohomail.in"},
+    {name = "MR Cyber Pulse", email = "manager.prachi@zohomail.in"},
+]
+maintainers = [
+    {name = "MR Cyber Pulse", email = "manager.prachi@zohomail.in"},
+]
+keywords = [
+    "iot",
+    "security",
+    "scanner",
+    "firmware",
+    "vulnerability",
+    "network",
+    "pentesting",
+    "defensive",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Framework :: FastAPI",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Topic :: System :: Networking :: Monitoring",
+    "Topic :: Utilities",
+]
+# Project URLs as a regular table (not inline)
+[project.urls]
+Homepage = "https://github.com/mrcyberharsh/iot-hunter"
+Repository = "https://github.com/mrcyberharsh/iot-hunter"
+Issues = "https://github.com/mrcyberharsh/iot-hunter/issues"
+Documentation = "https://github.com/mrcyberharsh/iot-hunter#readme"
+Changelog = "https://github.com/mrcyberharsh/iot-hunter/releases"
+Funding = "https://github.com/sponsors/mrcyberharsh"
+dependencies = [
+    "fastapi>=0.109.0,<1.0",
+    "uvicorn[standard]>=0.27.0,<1.0",
+    "pydantic>=2.5.0,<3.0",
+    "pydantic-settings>=2.1.0,<3.0",
+    "sqlalchemy>=2.0.0,<3.0",
+    "alembic>=1.13.0,<2.0",
+    "redis>=5.0.0,<6.0",
+    "click>=8.1.0,<9.0",
+    "rich>=13.7.0,<14.0",
+    "pyyaml>=6.0.0,<7.0",
+    "python-nmap>=0.7.1,<1.0",
+    "scapy>=2.5.0,<3.0",
+    "requests>=2.31.0,<3.0",
+    "aiohttp>=3.9.0,<4.0",
+    "pillow>=10.0.0,<11.0",
+    "reportlab>=4.0.0,<5.0",
+    "jinja2>=3.1.0,<4.0",
+    "cryptography>=42.0.0,<5.0",
+    "bcrypt>=4.1.0,<5.0",
+    "python-jose[cryptography]>=3.3.0,<4.0",
+    "passlib[bcrypt]>=1.7.4,<2.0",
+    "email-validator>=2.1.0,<3.0",
+    "typer>=0.9.0,<1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0,<9.0",
+    "pytest-cov>=4.1.0,<8.0",
+    "pytest-json-report>=1.5.0",
+    "ruff>=0.3.0",
+    "bandit>=1.7.0",
+    "pip-audit>=2.7.0",
+    "mypy>=1.8.0",
+    "types-requests>=2.31.0",
+    "types-pyyaml>=6.0.0",
+]
+docs = [
+    "mkdocs-material>=9.5.0",
+    "mkdocstrings[python]>=1.2.0",
+]
+
+[project.entry-points]
+console_scripts = [
+    "iot-hunter = backend.iot_hunter:main",
+    "iot-hunter-web = backend.webapp:main",
+    "iot-hunter-gui = backend.gui:main",
+]
+gui_scripts = [
+    "iot-hunter-gui = backend.gui:main",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["backend*", "frontend*", "modules*", "tests*"]
+
+[tool.setuptools.package-data]
+"backend" = ["../frontend/assets/*", "../frontend/index.html", "modules/data/*"]
+"modules" = ["data/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["backend", "modules", "tests"]
+exclude = [
+    ".venv",
+    "dist",
+    "build",
+    "*.egg-info",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+]
+select = [
+    "E",
+    "W",
+    "F",
+    "I",
+    "UP",
+    "B",
+    "C4",
+    "SIM",
+    "T20",
+]
+ignore = [
+    "S101",
+    "B008",
+    "T201",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "dist", "build"]
+skips = ["B101", "B601"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+namespace_packages = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short --strict-markers"
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "slow: Slow tests",
+]

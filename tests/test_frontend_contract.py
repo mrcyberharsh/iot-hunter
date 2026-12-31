@@ -146,7 +146,7 @@ def test_redesigned_dashboard_preserves_tools_and_labels_unavailable_history(das
 def test_about_page_uses_project_logo_and_documents_verified_project_details():
     html = FRONTEND_HTML.read_text(encoding="utf-8")
 
-    assert '<img src="/assets/logo.svg" alt="IoT Hunter logo">' in html
+    assert '<img src="/assets/logo.png" alt="IoT Hunter logo">' in html
     assert 'href="/docs">API documentation</a>' in html
     assert "Web API v4.0.0" in html
     assert "CLI v3.1" in html

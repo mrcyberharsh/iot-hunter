@@ -267,9 +267,6 @@ def main():
             except RuntimeError as exc:
                 print(f"[!] {exc}")
         elif choice == "5":
-            if not disclaimer_prompt():
-                print("Authorization not confirmed. Exiting.")
-                sys.exit(1)
             config = load_config()
             return run_sbom(config, type('Args', (), {'format': 'spdx', 'output': None, 'firmware': None})())
         elif choice == "6":

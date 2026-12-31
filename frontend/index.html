@@ -597,16 +597,18 @@
     }
     .collapse-btn svg { width: 15px; height: 15px; }
     body.sidebar-collapsed .collapse-btn { display: grid; right: 15px; }
-    .sidebar { padding-top: 118px; overflow-y: auto; }
+    .sidebar { padding-top: 104px; overflow-y: auto; }
     .brand {
-      position: absolute; top: 7px; left: 10px; right: 43px; display: flex;
-      flex-direction: column; align-items: flex-start; gap: 3px; height: auto; padding: 0; overflow: hidden;
+      position: absolute; top: 0; left: 0; right: 43px;
+      display: flex; flex-direction: column; align-items: center; gap: 0;
+      height: 96px; padding: 12px 0; overflow: hidden;
     }
-    .brand-logo { display: block; width: 112px; max-width: 100%; height: auto; border-radius: 3px; }
-    .brand-version { display: block; color: #9aa4b2; font-size: 8px; letter-spacing: .1em; line-height: 1.2; }
-    body.sidebar-collapsed .brand { left: 12px; right: auto; }
-    body.sidebar-collapsed .brand-logo { width: 32px; }
-    body.sidebar-collapsed .brand-version { display: none; }
+    .brand-logo {
+      display: block; width: auto; max-width: 100%; height: 80px;
+      object-fit: contain; border-radius: 0;
+    }
+    body.sidebar-collapsed .brand { left: 0; right: auto; width: var(--sidebar); }
+    body.sidebar-collapsed .brand-logo { height: 48px; }
     .dashboard-empty { height: 100px; color: var(--muted); text-align: center; }
     .dashboard-device-link { border: 0; background: transparent; color: #82b8f1; font-size: 9px; }
     .dashboard-device-link:hover { color: #c4e1ff; text-decoration: underline; }

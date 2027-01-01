@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=IoT Hunter
+Comment=Defensive IoT network scanner and dashboard
+Exec=iot-hunter-gui
+Icon=iot-hunter
+Terminal=false
+Categories=Network;Security;
+StartupNotify=true

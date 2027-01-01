@@ -1,0 +1,18 @@
+[Unit]
+Description=IoT Hunter dashboard
+After=network-online.target
+
+[Service]
+Type=simple
+# Managed by IoT Hunter install.sh
+WorkingDirectory=/usr/lib/iot-hunter
+EnvironmentFile=/etc/iot-hunter/iot-hunter.env
+Environment=IOT_HUNTER_DATA=/var/lib/iot-hunter
+Environment=IOT_HUNTER_CONFIG=/usr/lib/iot-hunter/backend/config.yaml
+ExecStart=/usr/bin/docker compose --env-file /etc/iot-hunter/iot-hunter.env -f /usr/lib/iot-hunter/docker/docker-compose.yml up --remove-orphans
+ExecStop=/usr/bin/docker compose --env-file /etc/iot-hunter/iot-hunter.env -f /usr/lib/iot-hunter/docker/docker-compose.yml down
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

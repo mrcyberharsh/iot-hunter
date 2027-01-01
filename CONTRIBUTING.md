@@ -1,189 +1,276 @@
 # Contributing to IoT Hunter
 
-Thank you for your interest in improving IoT Hunter. This project is a defensive IoT security toolkit, and contributions should preserve its authorized-use, non-destructive, and defensive focus.
+Thank you for your interest in contributing to IoT Hunter! We welcome contributions from the community.
 
-By contributing, you agree that your contributions will be licensed under the project's license: **Dual-licensed under AGPL-3.0 and Commercial License** (see [LICENSE](LICENSE) and [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)).
+## 📋 Table of Contents
 
-## Scope and Ethical Boundaries
+- [Code of Conduct](#code-of-conduct)
+- [Getting Started](#getting-started)
+- [Development Setup](#development-setup)
+- [Making Changes](#making-changes)
+- [Testing](#testing)
+- [Code Style](#code-style)
+- [Security](#security)
+- [Licensing & DCO](#licensing--dco)
+- [Pull Request Process](#pull-request-process)
 
-IoT Hunter is intended for authorized assessment of devices and private networks that the operator owns or has explicit written permission to test.
+---
 
-Contributions must NOT add or enable:
+## Code of Conduct
 
-- Credential brute-forcing or default-credential guessing as a default behavior
-- Exploit code, payload delivery, persistence, or destructive actions
-- Unauthorized access, account takeover, or device disruption
-- Covert exfiltration of data from devices or networks
-- Scanning of public/non-private IP ranges beyond the project's existing safeguards
+This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold this code. Please report unacceptable behavior to **manager.prachi@zohomail.in**.
 
-Protocol checks must remain **read-only or non-destructive by default**. Any write operation must be explicitly opt-in, clearly documented, and require authorization confirmation.
+---
 
-## Ways to Contribute
+## Getting Started
 
-- Bug reports
-- Feature proposals
-- Documentation improvements
-- New defensive audit modules
-- Tests and test fixtures
-- GUI/UX improvements
-- Report output improvements (PDF, JSON, SARIF, etc.)
+1. **Fork** the repository on GitHub
+2. **Clone** your fork locally:
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/iot-hunter.git
+   cd iot-hunter
+   ```
+3. **Add upstream remote**:
+   ```bash
+   git remote add upstream https://github.com/mrcyberharsh/iot-hunter.git
+   ```
 
-## Before You Start
-
-1. Search existing issues and pull requests to avoid duplicate work.
-2. For large changes or new modules, open an issue first describing:
-   - The problem being solved
-   - Proposed behavior
-   - Files/modules you expect to touch
-   - Ethical and safety considerations
-   - Testing approach
-3. For small fixes and documentation changes, you can open a pull request directly.
+---
 
 ## Development Setup
 
-```bash
-# Fork the repository on GitHub, then:
-git clone https://github.com/YOUR-USERNAME/iot-hunter.git
-cd iot-hunter
+### Prerequisites
 
-git remote add upstream https://github.com/mrcyberharsh/iot-hunter.git
+- Python 3.11+
+- Git
+- bubblewrap (for firmware sandboxing)
+- binwalk, squashfs-tools (optional, for firmware analysis)
 
-python -m pip install --upgrade pip
-python -m pip install -r requirements-dev.txt
-
-PYTHONPATH=backend python -m pytest -q tests
-```
-
-Create a feature branch:
+### Install in Development Mode
 
 ```bash
-git checkout -b feature/short-description
+# Create virtual environment
+python -m venv .venv
+source .venv/bin/activate
+
+# Install with dev dependencies
+pip install -e .[dev]
+
+# Install pre-commit hooks
+pre-commit install
 ```
 
-Use descriptive branch names, for example:
-
-- `feature/tls-audit-module`
-- `fix/inventory-diff-missing-device`
-- `docs/update-scan-profiles`
-
-## Coding Guidelines
-
-- Target **Python 3.10+**.
-- Follow PEP 8 where practical.
-- Prefer clear, small functions and explicit error handling.
-- Use the existing `logging` patterns instead of `print()` for runtime output.
-- Add new configuration options to `backend/config.yaml` with safe defaults.
-- Keep scanner modules under `backend/modules/` and follow the existing module interface patterns.
-- Do not hardcode credentials, API keys, private IPs, or device-specific secrets.
-- Preserve existing safeguards:
-  - Authorization confirmation in the desktop scanner
-  - Private IPv4 range limits up to `/24`
-  - Non-destructive defaults
-- Handle network timeouts, permission errors, and unavailable optional dependencies gracefully.
-- Update the README when behavior, configuration, or usage changes.
-
-## Tests
-
-- Add unit tests for new modules and bug fixes.
-- Use the existing pytest framework under `tests/` (pytest-style test functions; see `pytest.ini`).
-- Tests must not require live network access or real devices.
-- Mock sockets, subprocess calls, packet capture, and external services.
-- Sanitize all fixtures — no real MAC addresses, private IP inventories, credentials, or packet captures.
-- Run the full suite before opening a pull request:
+### Run the Dashboard
 
 ```bash
-PYTHONPATH=backend python -m pytest -q tests
+iot-hunter-web
+# Open http://127.0.0.1:8080
 ```
 
-If your change affects the GUI or reporting, include a brief manual test note in the PR.
+---
 
-## Commit Messages
+## Making Changes
 
-Use clear, imperative commit messages:
+### Branch Naming
 
-```text
-Add TLS certificate hygiene audit module
-Fix inventory diff for missing devices
-Update README scan profile documentation
+| Type | Prefix | Example |
+|------|--------|---------|
+| Feature | `feat/` | `feat/add-mqtt-scanner` |
+| Fix | `fix/` | `fix/firmware-extraction-timeout` |
+| Docs | `docs/` | `docs/update-readme` |
+| Refactor | `refactor/` | `refactor/scan-engine` |
+| Test | `test/` | `test/add-firmware-tests` |
+| Chore | `chore/` | `chore/update-dependencies` |
+
+### Commit Messages
+
+Follow [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>(<scope>): <short description>
+
+[optional body]
+
+[optional footer]
 ```
 
-Keep commits focused. Avoid mixing unrelated changes in one commit or pull request.
+Examples:
+```
+feat(scanner): add MQTT broker detection
+fix(firmware): handle sandbox process death in validator
+docs(readme): update installation instructions
+test(firmware): add parametrized limit tests
+```
+
+---
+
+## Testing
+
+### Run All Tests
+
+```bash
+pytest
+```
+
+### Run Specific Test Categories
+
+```bash
+# Unit tests only
+pytest -m unit
+
+# Integration tests
+pytest -m integration
+
+# Skip slow tests
+pytest -m "not slow"
+
+# With coverage
+pytest --cov=backend --cov=modules --cov-report=html
+```
+
+### Test Requirements
+
+- All new code must include tests
+- Tests must pass in CI before merge
+- Aim for >80% coverage on new code
+
+---
+
+## Code Style
+
+### Python
+
+- **Formatter**: Ruff (replaces Black, isort, flake8)
+- **Linter**: Ruff + Bandit (security)
+- **Type Checker**: MyPy
+
+```bash
+# Format code
+ruff format backend/ modules/ tests/
+
+# Lint
+ruff check backend/ modules/ tests/
+
+# Security scan
+bandit -r backend/ modules/
+
+# Type check
+mypy backend/
+```
+
+### Configuration
+
+Settings are in `pyproject.toml`:
+- Line length: 100
+- Target: Python 3.11
+- Double quotes
+
+---
+
+## Security
+
+### Reporting Vulnerabilities
+
+**Do not open public issues** for security vulnerabilities.
+
+Email: **manager.prachi@zohomail.in** (CC: cyber.h4rsh@zohomail.in)
+
+Include:
+- Description of the vulnerability
+- Steps to reproduce
+- Potential impact
+- Suggested fix (if any)
+
+We follow [Coordinated Vulnerability Disclosure](SECURITY.md).
+
+### Secure Coding Practices
+
+- Never commit secrets, keys, or credentials
+- Use parameterized queries (SQLAlchemy ORM)
+- Validate all external input
+- Run `bandit` and `pip-audit` before committing
+
+---
+
+## Licensing & DCO
+
+### License
+
+IoT Hunter is dual-licensed:
+
+- **Community**: [GNU AGPL-3.0](LICENSE)
+- **Commercial**: [Commercial License](COMMERCIAL-LICENSE.md)
+
+By contributing, you agree that your contributions will be licensed under the same terms.
+
+### Developer Certificate of Origin (DCO)
+
+**All commits must be signed off** to confirm you have the right to submit them under the project's license.
+
+```bash
+git commit -s -m "feat(scanner): add new feature"
+```
+
+This adds a `Signed-off-by: Your Name <email@example.com>` line to the commit message.
+
+By signing off, you certify that:
+
+> (a) The contribution was created in whole or in part by me and I have the right to submit it under the open source license indicated in the file; or
+>
+> (b) The contribution is based upon previous work that, to the best of my knowledge, is covered under an appropriate open source license and I have the right under that license to submit that work with modifications, whether created in whole or in part by me, under the same open source license (unless I am permitted to submit under a different license), as indicated in the file; or
+>
+> (c) The contribution was provided directly to me by some other person who certified (a), (b) or (c) and I have not modified it.
+>
+> (d) I understand and agree that this project and the contribution are public and that a record of the contribution (including all personal information I submit with it, including my sign-off) is maintained indefinitely and may be redistributed consistent with this project or the open source license(s) involved.
+
+---
 
 ## Pull Request Process
 
-1. Sync with upstream before opening your PR:
+1. **Update documentation** for any user-facing changes
+2. **Add tests** for new functionality
+3. **Ensure all checks pass**:
+   - `ruff check`
+   - `ruff format --check`
+   - `bandit -r backend/ modules/`
+   - `mypy backend/`
+   - `pytest`
+4. **Sign off** your commits (`git commit -s`)
+5. **Request review** from maintainers
+6. **Address feedback** promptly
 
-```bash
-git fetch upstream
-git checkout main
-git merge upstream/main
-git push origin main
-```
+### PR Title Format
 
-2. Rebase or merge `main` into your feature branch if needed.
-3. Open a pull request from your fork to the upstream `main` branch.
-4. In the PR description include:
-   - What changed and why
-   - Related issue number, if any
-   - How you tested it
-   - Any configuration or documentation changes
-   - Any security or ethical considerations
-5. Keep the PR focused on one feature or fix.
-6. Respond to review feedback and update the branch as needed.
+Use conventional commit format in PR title:
+- `feat(scanner): add MQTT support`
+- `fix(firmware): handle extraction timeout`
+- `docs: update architecture diagram`
 
-Do not include sensitive data in PRs, including:
+### Review Criteria
 
-- Real network inventories
-- Private IP addresses
-- MAC addresses
-- Credentials or tokens
-- Packet captures
-- Device serial numbers or firmware dumps
+- Code quality and style
+- Test coverage
+- Security implications
+- Documentation completeness
+- Backward compatibility
 
-## Reporting Bugs
+---
 
-Open an issue with:
+## Recognition
 
-- OS and Python version
-- IoT Hunter version/commit
-- Module or command used
-- Expected behavior
-- Actual behavior
-- Sanitized logs or error output
-- Whether optional dependencies such as Npcap/libpcap are installed
+Contributors will be acknowledged in:
+- Release notes
+- CONTRIBUTORS.md (auto-generated)
+- GitHub contributors graph
 
-## Feature Proposals
+---
 
-Open an issue describing:
+## Questions?
 
-- The defensive use case
-- Why existing checks are insufficient
-- Proposed module or configuration changes
-- Whether the feature is active, passive, or hybrid
-- Safety and authorization implications
-- Test plan
+- Open a [Discussion](https://github.com/mrcyberharsh/iot-hunter/discussions)
+- Email: manager.prachi@zohomail.in
+- Check existing [Issues](https://github.com/mrcyberharsh/iot-hunter/issues)
 
-## Security Vulnerabilities
+---
 
-Do not open a public issue for security vulnerabilities in IoT Hunter itself. Report them privately to the maintainer:
-
-- **Maintainer / Developer:** Harsh Saini
-- **Email:** cyber.h4rsh@zohomail.in
-
-For project or collaboration queries:
-
-- **Manager:** Prachi Sharma
-- **Email:** manager.prachi@zohomail.in
-
-Please allow reasonable time for a fix before public disclosure. See [SECURITY.md](SECURITY.md) for the full responsible-disclosure policy.
-
-## Documentation
-
-- Keep README instructions accurate.
-- Document new configuration options in `backend/config.yaml` and the README.
-- Clearly label experimental or optional features.
-- Preserve the project's authorization and safe-operation warnings.
-
-## License
-
-By contributing, you confirm that you have the right to submit the contribution and that it may be distributed under the project's license: **Dual-licensed under AGPL-3.0 and Commercial License**.
+*Thank you for contributing to IoT Hunter! 🛡️*

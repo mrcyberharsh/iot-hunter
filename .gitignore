@@ -12,3 +12,5 @@ data/*.db-journal
 data/*.sqlite3
 iot-hunter-report-*.pdf
 .pytest_cache/
+dist/
+packaging/build/

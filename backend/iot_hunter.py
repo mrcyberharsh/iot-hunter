@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 MR Cyber Pulse
+# SPDX-License-Identifier: AGPL-3.0-or-later
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, scrolledtext, ttk

@@ -1,0 +1,5 @@
+# Funding configuration for IoT Hunter
+# These funding links will be displayed on the repository's sponsor button
+
+github: [mrcyberharsh, mrcyberpulse]
+custom: ["https://mrcyberpulse.com/sponsor", "https://github.com/sponsors/mrcyberharsh"]

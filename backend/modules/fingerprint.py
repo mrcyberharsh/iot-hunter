@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 MR Cyber Pulse
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """Conservative service fingerprinting for authorized local device inventory."""
 import copy
 import logging

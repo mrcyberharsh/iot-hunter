@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 MR Cyber Pulse
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """
 anomaly.py - Real-time traffic monitoring & anomaly detection
 Built by MR CYBER (Harsh Saini)

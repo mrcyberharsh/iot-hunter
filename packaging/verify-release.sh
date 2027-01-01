@@ -17,17 +17,21 @@ cd "$DIR"
 
 sha256sum -c SHA256SUMS
 
-if [[ ! -f SHA256SUMS.gpg ]]; then
-    echo "No SHA256SUMS.gpg present; checksum verification only." >&2
-    exit 0
+if [[ -f SHA256SUMS.asc ]]; then
+    SIG_FILE="SHA256SUMS.asc"
+elif [[ -f SHA256SUMS.gpg ]]; then
+    SIG_FILE="SHA256SUMS.gpg"
+else
+    echo "error: release signature not found (expected SHA256SUMS.asc or SHA256SUMS.gpg)" >&2
+    exit 1
 fi
 
-gpg --verify SHA256SUMS.gpg SHA256SUMS
+gpg --verify "$SIG_FILE" SHA256SUMS
 
 if [[ -n "$EXPECTED_FPR" ]]; then
     expected="${EXPECTED_FPR// /}"
     expected="${expected^^}"
-    actual="$(gpg --status-fd 1 --verify SHA256SUMS.gpg SHA256SUMS 2>/dev/null |
+    actual="$(gpg --status-fd 1 --verify "$SIG_FILE" SHA256SUMS 2>/dev/null |
         awk '/VALIDSIG/ { print toupper($3); exit }')"
     if [[ "$actual" != "$expected" ]]; then
         echo "error: signing fingerprint $actual does not match $expected" >&2
